@@ -1,0 +1,8797 @@
+{
+ "meta": {
+  "label": "RETROSPECTIVE FORMATION-ENERGY SCREENING SIMULATION - not a DFT result, not a band-gap result. Replay of committed LOCO held-out labels; no retraining.",
+  "sources": [
+   "materials-screening-ai/research/loco_cross_conformal/fold{0..9}_scores.npz (target, mu, sigma, score)",
+   "materials-screening-ai/research/loco_cross_conformal/cross_conformal_summary.json (nested LOFO q, other 9 folds)",
+   "materials-screening-ai/research/loco_cross_conformal/distance_q.json (distance audit parity)",
+   "crystal_gnn/data/cache/soap_fingerprint512_seed42.npz (per-point own-train cosine distance)"
+  ],
+  "windows": [
+   {
+    "id": "W1",
+    "label": "|Ef| in [1.2, 1.6] eV/atom",
+    "kind": "abs",
+    "a": 1.2,
+    "b": 1.6
+   },
+   {
+    "id": "W2",
+    "label": "|Ef| in [2.0, 2.4] eV/atom",
+    "kind": "abs",
+    "a": 2.0,
+    "b": 2.4
+   },
+   {
+    "id": "W3",
+    "label": "Ef <= -2.0 eV/atom",
+    "kind": "one_sided",
+    "a": null,
+    "b": -2.0
+   }
+  ],
+  "strategies": [
+   "random",
+   "point",
+   "sigma_gate",
+   "interval_shipped_q",
+   "interval_nested_lofo_q",
+   "interval_distance_bin_q"
+  ],
+  "sigma_gate_eV": 0.09997,
+  "q_shipped": 1.0254,
+  "targets": [
+   0.9,
+   0.95
+  ],
+  "bootstrap": {
+   "B": 1000,
+   "seed_per_fold_base": 43000,
+   "seed_pooled": 44,
+   "interval": "percentile 95% (2.5, 97.5)",
+   "per_fold": "resample points within fold",
+   "pooled": "cluster bootstrap, resample 10 folds with replacement"
+  },
+  "random_orders": {
+   "per_fold": 200,
+   "pooled": 100
+  },
+  "elapsed_s": 160.3
+ },
+ "hit_counts": {
+  "W1": {
+   "label": "|Ef| in [1.2, 1.6] eV/atom",
+   "per_fold": {
+    "0": 358,
+    "1": 495,
+    "2": 398,
+    "3": 652,
+    "4": 378,
+    "5": 10,
+    "6": 432,
+    "7": 1137,
+    "8": 427,
+    "9": 91
+   },
+   "pooled": 4378
+  },
+  "W2": {
+   "label": "|Ef| in [2.0, 2.4] eV/atom",
+   "per_fold": {
+    "0": 1719,
+    "1": 326,
+    "2": 465,
+    "3": 307,
+    "4": 554,
+    "5": 0,
+    "6": 1512,
+    "7": 221,
+    "8": 963,
+    "9": 59
+   },
+   "pooled": 6126
+  },
+  "W3": {
+   "label": "Ef <= -2.0 eV/atom",
+   "per_fold": {
+    "0": 5207,
+    "1": 936,
+    "2": 1078,
+    "3": 518,
+    "4": 2136,
+    "5": 6,
+    "6": 3588,
+    "7": 319,
+    "8": 4063,
+    "9": 110
+   },
+   "pooled": 17961
+  }
+ },
+ "primary": {
+  "W1": {
+   "label": "|Ef| in [1.2, 1.6] eV/atom",
+   "per_fold": {
+    "0": {
+     "random": {
+      "r90": {
+       "est": 6462.905,
+       "lo": 6218.975,
+       "hi": 6656.0
+      },
+      "r95": {
+       "est": 6821.235,
+       "lo": 6638.95,
+       "hi": 6953.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 505,
+       "lo": 433.975,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 580,
+       "lo": 514.975,
+       "hi": 661.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 505,
+       "lo": 433.975,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 580,
+       "lo": 514.975,
+       "hi": 661.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 505,
+       "lo": 433.975,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 580,
+       "lo": 514.975,
+       "hi": 661.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 505,
+       "lo": 433.975,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 580,
+       "lo": 514.975,
+       "hi": 661.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 505,
+       "lo": 433.975,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 580,
+       "lo": 514.975,
+       "hi": 661.0
+      }
+     }
+    },
+    "1": {
+     "random": {
+      "r90": {
+       "est": 6200.775,
+       "lo": 5996.95,
+       "hi": 6376.025
+      },
+      "r95": {
+       "est": 6551.91,
+       "lo": 6399.0,
+       "hi": 6667.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 726,
+       "lo": 660.975,
+       "hi": 786.025
+      },
+      "r95": {
+       "est": 906,
+       "lo": 810.95,
+       "hi": 1039.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 2111,
+       "lo": 2036.975,
+       "hi": 2186.025
+      },
+      "r95": {
+       "est": 2194,
+       "lo": 2107.0,
+       "hi": 2275.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 713,
+       "lo": 659.975,
+       "hi": 796.025
+      },
+      "r95": {
+       "est": 920,
+       "lo": 807.975,
+       "hi": 1027.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 726,
+       "lo": 660.975,
+       "hi": 786.025
+      },
+      "r95": {
+       "est": 887,
+       "lo": 810.975,
+       "hi": 963.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 726,
+       "lo": 660.975,
+       "hi": 784.025
+      },
+      "r95": {
+       "est": 895,
+       "lo": 801.975,
+       "hi": 971.05
+      }
+     }
+    },
+    "2": {
+     "random": {
+      "r90": {
+       "est": 2273.34,
+       "lo": 2199.0,
+       "hi": 2337.0
+      },
+      "r95": {
+       "est": 2399.445,
+       "lo": 2342.0,
+       "hi": 2445.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 479,
+       "lo": 441.95,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 561,
+       "lo": 511.0,
+       "hi": 608.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 479,
+       "lo": 441.95,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 561,
+       "lo": 511.0,
+       "hi": 608.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 479,
+       "lo": 441.95,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 561,
+       "lo": 511.0,
+       "hi": 608.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 479,
+       "lo": 441.95,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 561,
+       "lo": 511.0,
+       "hi": 608.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 479,
+       "lo": 441.95,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 561,
+       "lo": 511.0,
+       "hi": 608.025
+      }
+     }
+    },
+    "3": {
+     "random": {
+      "r90": {
+       "est": 6906.1,
+       "lo": 6719.0,
+       "hi": 7063.0
+      },
+      "r95": {
+       "est": 7294.125,
+       "lo": 7151.95,
+       "hi": 7403.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1037,
+       "lo": 950.975,
+       "hi": 1120.025
+      },
+      "r95": {
+       "est": 1282,
+       "lo": 1145.925,
+       "hi": 1430.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 4320,
+       "lo": 4232.0,
+       "hi": 4402.0
+      },
+      "r95": {
+       "est": 4361,
+       "lo": 4272.0,
+       "hi": 4443.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1036,
+       "lo": 950.975,
+       "hi": 1109.025
+      },
+      "r95": {
+       "est": 1296,
+       "lo": 1148.0,
+       "hi": 1440.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1037,
+       "lo": 950.975,
+       "hi": 1120.025
+      },
+      "r95": {
+       "est": 1270,
+       "lo": 1144.95,
+       "hi": 1378.0749999999998
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1037,
+       "lo": 950.975,
+       "hi": 1120.025
+      },
+      "r95": {
+       "est": 1277,
+       "lo": 1143.95,
+       "hi": 1398.0
+      }
+     }
+    },
+    "4": {
+     "random": {
+      "r90": {
+       "est": 5490.525,
+       "lo": 5306.925,
+       "hi": 5648.0
+      },
+      "r95": {
+       "est": 5796.825,
+       "lo": 5650.975,
+       "hi": 5908.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 571,
+       "lo": 517.0,
+       "hi": 631.025
+      },
+      "r95": {
+       "est": 704,
+       "lo": 615.95,
+       "hi": 900.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 2808,
+       "lo": 2735.975,
+       "hi": 2879.05
+      },
+      "r95": {
+       "est": 2831,
+       "lo": 2758.0,
+       "hi": 2905.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 580,
+       "lo": 517.0,
+       "hi": 637.025
+      },
+      "r95": {
+       "est": 695,
+       "lo": 613.0,
+       "hi": 869.0999999999999
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 571,
+       "lo": 517.0,
+       "hi": 631.025
+      },
+      "r95": {
+       "est": 708,
+       "lo": 616.0,
+       "hi": 841.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 571,
+       "lo": 517.0,
+       "hi": 631.0
+      },
+      "r95": {
+       "est": 694,
+       "lo": 612.95,
+       "hi": 806.025
+      }
+     }
+    },
+    "5": {
+     "random": {
+      "r90": {
+       "est": 82.3,
+       "lo": 62.0,
+       "hi": 101.0
+      },
+      "r95": {
+       "est": 92.29,
+       "lo": 67.0,
+       "hi": 101.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 15,
+       "lo": 9.0,
+       "hi": 23.0
+      },
+      "r95": {
+       "est": 17,
+       "lo": 9.0,
+       "hi": 25.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 15,
+       "lo": 9.0,
+       "hi": 23.0
+      },
+      "r95": {
+       "est": 17,
+       "lo": 9.0,
+       "hi": 25.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 15,
+       "lo": 9.0,
+       "hi": 23.0
+      },
+      "r95": {
+       "est": 17,
+       "lo": 9.0,
+       "hi": 25.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 15,
+       "lo": 9.0,
+       "hi": 23.0
+      },
+      "r95": {
+       "est": 17,
+       "lo": 9.0,
+       "hi": 25.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 15,
+       "lo": 9.0,
+       "hi": 23.0
+      },
+      "r95": {
+       "est": 17,
+       "lo": 9.0,
+       "hi": 25.0
+      }
+     }
+    },
+    "6": {
+     "random": {
+      "r90": {
+       "est": 4795.08,
+       "lo": 4637.875,
+       "hi": 4934.05
+      },
+      "r95": {
+       "est": 5066.215,
+       "lo": 4940.0,
+       "hi": 5157.05
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 520,
+       "lo": 478.975,
+       "hi": 570.0
+      },
+      "r95": {
+       "est": 588,
+       "lo": 538.0,
+       "hi": 634.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 1020,
+       "lo": 968.0,
+       "hi": 1075.025
+      },
+      "r95": {
+       "est": 1055,
+       "lo": 1000.975,
+       "hi": 1112.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 520,
+       "lo": 478.975,
+       "hi": 570.0
+      },
+      "r95": {
+       "est": 588,
+       "lo": 538.0,
+       "hi": 634.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 520,
+       "lo": 478.975,
+       "hi": 570.0
+      },
+      "r95": {
+       "est": 588,
+       "lo": 538.0,
+       "hi": 634.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 520,
+       "lo": 478.975,
+       "hi": 570.0
+      },
+      "r95": {
+       "est": 588,
+       "lo": 538.0,
+       "hi": 634.0
+      }
+     }
+    },
+    "7": {
+     "random": {
+      "r90": {
+       "est": 5459.47,
+       "lo": 5360.975,
+       "hi": 5550.025
+      },
+      "r95": {
+       "est": 5763.71,
+       "lo": 5693.95,
+       "hi": 5824.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1919,
+       "lo": 1812.975,
+       "hi": 2021.025
+      },
+      "r95": {
+       "est": 2251,
+       "lo": 2126.0,
+       "hi": 2387.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 3948,
+       "lo": 3881.0,
+       "hi": 4014.0
+      },
+      "r95": {
+       "est": 4014,
+       "lo": 3944.975,
+       "hi": 4083.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1901,
+       "lo": 1803.0,
+       "hi": 2016.05
+      },
+      "r95": {
+       "est": 2252,
+       "lo": 2127.975,
+       "hi": 2388.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1919,
+       "lo": 1812.975,
+       "hi": 2019.0
+      },
+      "r95": {
+       "est": 2202,
+       "lo": 2104.0,
+       "hi": 2295.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1919,
+       "lo": 1812.975,
+       "hi": 2021.025
+      },
+      "r95": {
+       "est": 2224,
+       "lo": 2116.0,
+       "hi": 2332.0
+      }
+     }
+    },
+    "8": {
+     "random": {
+      "r90": {
+       "est": 5943.13,
+       "lo": 5740.95,
+       "hi": 6106.0
+      },
+      "r95": {
+       "est": 6268.33,
+       "lo": 6133.0,
+       "hi": 6393.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 563,
+       "lo": 508.0,
+       "hi": 626.0
+      },
+      "r95": {
+       "est": 673,
+       "lo": 612.0,
+       "hi": 745.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 1902,
+       "lo": 1829.0,
+       "hi": 1980.0
+      },
+      "r95": {
+       "est": 1952,
+       "lo": 1880.0,
+       "hi": 2038.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 561,
+       "lo": 508.0,
+       "hi": 634.0
+      },
+      "r95": {
+       "est": 690,
+       "lo": 630.0,
+       "hi": 758.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 563,
+       "lo": 508.0,
+       "hi": 625.0
+      },
+      "r95": {
+       "est": 668,
+       "lo": 610.0,
+       "hi": 735.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 563,
+       "lo": 508.0,
+       "hi": 624.0
+      },
+      "r95": {
+       "est": 678,
+       "lo": 609.0,
+       "hi": 762.025
+      }
+     }
+    },
+    "9": {
+     "random": {
+      "r90": {
+       "est": 456.215,
+       "lo": 423.0,
+       "hi": 483.025
+      },
+      "r95": {
+       "est": 484.035,
+       "lo": 456.975,
+       "hi": 501.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 103,
+       "lo": 83.0,
+       "hi": 176.02499999999998
+      },
+      "r95": {
+       "est": 184,
+       "lo": 102.0,
+       "hi": 225.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 103,
+       "lo": 83.0,
+       "hi": 176.02499999999998
+      },
+      "r95": {
+       "est": 184,
+       "lo": 102.0,
+       "hi": 225.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 103,
+       "lo": 83.0,
+       "hi": 176.02499999999998
+      },
+      "r95": {
+       "est": 184,
+       "lo": 102.0,
+       "hi": 225.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 103,
+       "lo": 83.0,
+       "hi": 176.02499999999998
+      },
+      "r95": {
+       "est": 184,
+       "lo": 102.0,
+       "hi": 225.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 103,
+       "lo": 83.0,
+       "hi": 176.02499999999998
+      },
+      "r95": {
+       "est": 184,
+       "lo": 102.0,
+       "hi": 225.0
+      }
+     }
+    }
+   },
+   "per_fold_delta": {
+    "0": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": -1.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1385,
+       "lo": 1305.0,
+       "hi": 1466.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1288,
+       "lo": 1151.0,
+       "hi": 1388.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": -13,
+       "lo": -25.0,
+       "hi": 34.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 14,
+       "lo": -49.025,
+       "hi": 28.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -19,
+       "lo": -96.0,
+       "hi": 22.024999999999977,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": -4.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -11,
+       "lo": -82.0,
+       "hi": 15.024999999999977,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "r90": {
+       "est": 3283,
+       "lo": 3180.975,
+       "hi": 3388.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 3079,
+       "lo": 2915.0,
+       "hi": 3231.05,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": -1,
+       "lo": -22.025,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 14,
+       "lo": -25.0,
+       "hi": 30.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -12,
+       "lo": -70.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -5,
+       "lo": -36.025,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "r90": {
+       "est": 2237,
+       "lo": 2151.975,
+       "hi": 2314.05,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 2127,
+       "lo": 1923.95,
+       "hi": 2226.125,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 9,
+       "lo": -14.0,
+       "hi": 23.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -9,
+       "lo": -134.05,
+       "hi": 25.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 4,
+       "lo": -84.0,
+       "hi": 103.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": -1.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -10,
+       "lo": -115.025,
+       "hi": 42.02499999999998,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "r90": {
+       "est": 500,
+       "lo": 449.0,
+       "hi": 547.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 467,
+       "lo": 419.975,
+       "hi": 517.025,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "r90": {
+       "est": 2029,
+       "lo": 1915.975,
+       "hi": 2141.025,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1763,
+       "lo": 1631.975,
+       "hi": 1892.025,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": -18,
+       "lo": -52.025,
+       "hi": 18.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 1,
+       "lo": 0.0,
+       "hi": 5.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": -5.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -49,
+       "lo": -118.025,
+       "hi": -10.0,
+       "verdict": "beats"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -27,
+       "lo": -70.025,
+       "hi": -6.975000000000023,
+       "verdict": "beats"
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1339,
+       "lo": 1263.975,
+       "hi": 1416.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1279,
+       "lo": 1198.0,
+       "hi": 1358.025,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": -2,
+       "lo": -13.0,
+       "hi": 24.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 17,
+       "lo": -10.0,
+       "hi": 37.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": -2.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -5,
+       "lo": -20.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": -6.0,
+       "hi": 3.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 5,
+       "lo": -25.025,
+       "hi": 50.02499999999998,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    }
+   },
+   "pooled": {
+    "random": {
+     "r90": {
+      "est": 44078.21,
+      "lo": 27583.7,
+      "hi": 57071.85
+     },
+     "r95": {
+      "est": 46532.51,
+      "lo": 29043.9,
+      "hi": 60272.924999999996
+     }
+    },
+    "point": {
+     "r90": {
+      "est": 6424,
+      "lo": 3591.925,
+      "hi": 9868.925
+     },
+     "r95": {
+      "est": 7786,
+      "lo": 4387.0,
+      "hi": 12005.374999999998
+     }
+    },
+    "sigma_gate": {
+     "r90": {
+      "est": 24989,
+      "lo": 11968.275000000001,
+      "hi": 34888.95
+     },
+     "r95": {
+      "est": 25333,
+      "lo": 14710.25,
+      "hi": 35561.275
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": 6414,
+      "lo": 3591.825,
+      "hi": 9832.449999999999
+     },
+     "r95": {
+      "est": 9949,
+      "lo": 4590.75,
+      "hi": 14234.775
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 6424,
+      "lo": 3591.925,
+      "hi": 9868.875
+     },
+     "r95": {
+      "est": 7764,
+      "lo": 4385.45,
+      "hi": 11853.425
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": 6422,
+      "lo": 3591.925,
+      "hi": 9869.15
+     },
+     "r95": {
+      "est": 7750,
+      "lo": 4397.2,
+      "hi": 11879.65
+     }
+    }
+   },
+   "pooled_delta": {
+    "sigma_gate": {
+     "r90": {
+      "est": 18565,
+      "lo": 8160.850000000001,
+      "hi": 27103.5,
+      "verdict": "loses"
+     },
+     "r95": {
+      "est": 17547,
+      "lo": 9413.65,
+      "hi": 26614.399999999998,
+      "verdict": "loses"
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": -10,
+      "lo": -52.025,
+      "hi": 7.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": 2163,
+      "lo": -15.024999999999999,
+      "hi": 5196.0999999999985,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 0,
+      "lo": -2.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": -22,
+      "lo": -249.025,
+      "hi": 28.0,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": -2,
+      "lo": -9.0,
+      "hi": 7.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": -36,
+      "lo": -223.025,
+      "hi": 57.0,
+      "verdict": "inconclusive"
+     }
+    }
+   }
+  },
+  "W2": {
+   "label": "|Ef| in [2.0, 2.4] eV/atom",
+   "per_fold": {
+    "0": {
+     "random": {
+      "r90": {
+       "est": 6463.52,
+       "lo": 6366.925,
+       "hi": 6544.0
+      },
+      "r95": {
+       "est": 6817.995,
+       "lo": 6753.975,
+       "hi": 6884.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1907,
+       "lo": 1830.925,
+       "hi": 1981.0
+      },
+      "r95": {
+       "est": 2187,
+       "lo": 2073.975,
+       "hi": 2297.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 5900,
+       "lo": 2581.925,
+       "hi": 5951.0
+      },
+      "r95": {
+       "est": 5992,
+       "lo": 5932.0,
+       "hi": 6050.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1907,
+       "lo": 1830.925,
+       "hi": 1981.0
+      },
+      "r95": {
+       "est": 2187,
+       "lo": 2073.975,
+       "hi": 2296.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1907,
+       "lo": 1830.925,
+       "hi": 1981.0
+      },
+      "r95": {
+       "est": 2187,
+       "lo": 2073.975,
+       "hi": 2297.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1907,
+       "lo": 1830.925,
+       "hi": 1981.0
+      },
+      "r95": {
+       "est": 2187,
+       "lo": 2073.975,
+       "hi": 2297.025
+      }
+     }
+    },
+    "1": {
+     "random": {
+      "r90": {
+       "est": 6187.665,
+       "lo": 5957.8,
+       "hi": 6397.025
+      },
+      "r95": {
+       "est": 6531.81,
+       "lo": 6353.9,
+       "hi": 6683.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 440,
+       "lo": 399.975,
+       "hi": 485.0
+      },
+      "r95": {
+       "est": 540,
+       "lo": 459.0,
+       "hi": 587.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 1918,
+       "lo": 1848.975,
+       "hi": 1994.025
+      },
+      "r95": {
+       "est": 1947,
+       "lo": 1877.0,
+       "hi": 2024.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 440,
+       "lo": 400.0,
+       "hi": 485.0
+      },
+      "r95": {
+       "est": 509,
+       "lo": 456.0,
+       "hi": 587.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 440,
+       "lo": 399.975,
+       "hi": 485.0
+      },
+      "r95": {
+       "est": 537,
+       "lo": 459.0,
+       "hi": 600.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 440,
+       "lo": 399.975,
+       "hi": 485.0
+      },
+      "r95": {
+       "est": 536,
+       "lo": 459.0,
+       "hi": 603.025
+      }
+     }
+    },
+    "2": {
+     "random": {
+      "r90": {
+       "est": 2275.075,
+       "lo": 2211.975,
+       "hi": 2329.0
+      },
+      "r95": {
+       "est": 2399.71,
+       "lo": 2356.0,
+       "hi": 2440.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 614,
+       "lo": 567.0,
+       "hi": 657.0749999999999
+      },
+      "r95": {
+       "est": 681,
+       "lo": 627.0,
+       "hi": 736.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 614,
+       "lo": 567.0,
+       "hi": 657.0749999999999
+      },
+      "r95": {
+       "est": 681,
+       "lo": 627.0,
+       "hi": 736.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 614,
+       "lo": 567.0,
+       "hi": 657.0749999999999
+      },
+      "r95": {
+       "est": 681,
+       "lo": 627.0,
+       "hi": 736.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 614,
+       "lo": 567.0,
+       "hi": 657.0749999999999
+      },
+      "r95": {
+       "est": 681,
+       "lo": 627.0,
+       "hi": 736.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 614,
+       "lo": 567.0,
+       "hi": 657.0749999999999
+      },
+      "r95": {
+       "est": 681,
+       "lo": 627.0,
+       "hi": 736.025
+      }
+     }
+    },
+    "3": {
+     "random": {
+      "r90": {
+       "est": 6896.51,
+       "lo": 6630.825,
+       "hi": 7144.05
+      },
+      "r95": {
+       "est": 7271.36,
+       "lo": 7081.0,
+       "hi": 7447.05
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 474,
+       "lo": 432.0,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 610,
+       "lo": 522.975,
+       "hi": 715.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 506,
+       "lo": 440.0,
+       "hi": 608.025
+      },
+      "r95": {
+       "est": 685,
+       "lo": 569.0,
+       "hi": 992.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 474,
+       "lo": 432.0,
+       "hi": 546.025
+      },
+      "r95": {
+       "est": 615,
+       "lo": 521.975,
+       "hi": 715.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 474,
+       "lo": 432.0,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 610,
+       "lo": 522.975,
+       "hi": 711.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 474,
+       "lo": 432.0,
+       "hi": 548.0
+      },
+      "r95": {
+       "est": 610,
+       "lo": 522.975,
+       "hi": 726.05
+      }
+     }
+    },
+    "4": {
+     "random": {
+      "r90": {
+       "est": 5489.355,
+       "lo": 5330.975,
+       "hi": 5631.0
+      },
+      "r95": {
+       "est": 5795.455,
+       "lo": 5676.0,
+       "hi": 5889.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 825,
+       "lo": 755.975,
+       "hi": 898.0
+      },
+      "r95": {
+       "est": 1021,
+       "lo": 902.0,
+       "hi": 1097.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 2887,
+       "lo": 2815.0,
+       "hi": 2960.0
+      },
+      "r95": {
+       "est": 2942,
+       "lo": 2868.95,
+       "hi": 3011.05
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 814,
+       "lo": 754.975,
+       "hi": 886.025
+      },
+      "r95": {
+       "est": 1002,
+       "lo": 906.0,
+       "hi": 1091.0749999999998
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 825,
+       "lo": 755.975,
+       "hi": 896.0
+      },
+      "r95": {
+       "est": 1003,
+       "lo": 899.975,
+       "hi": 1074.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 822,
+       "lo": 755.975,
+       "hi": 892.025
+      },
+      "r95": {
+       "est": 985,
+       "lo": 892.0,
+       "hi": 1051.025
+      }
+     }
+    },
+    "5": {
+     "random": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     },
+     "point": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      }
+     }
+    },
+    "6": {
+     "random": {
+      "r90": {
+       "est": 4802.195,
+       "lo": 4727.975,
+       "hi": 4862.0
+      },
+      "r95": {
+       "est": 5068.97,
+       "lo": 5011.975,
+       "hi": 5110.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1669,
+       "lo": 1587.0,
+       "hi": 1748.0
+      },
+      "r95": {
+       "est": 1947,
+       "lo": 1866.0,
+       "hi": 2040.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 2551,
+       "lo": 2478.0,
+       "hi": 2636.025
+      },
+      "r95": {
+       "est": 2839,
+       "lo": 2744.975,
+       "hi": 2916.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1669,
+       "lo": 1587.0,
+       "hi": 1748.0
+      },
+      "r95": {
+       "est": 1947,
+       "lo": 1866.0,
+       "hi": 2040.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1669,
+       "lo": 1587.0,
+       "hi": 1748.0
+      },
+      "r95": {
+       "est": 1947,
+       "lo": 1866.0,
+       "hi": 2040.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1669,
+       "lo": 1587.0,
+       "hi": 1748.0
+      },
+      "r95": {
+       "est": 1947,
+       "lo": 1866.0,
+       "hi": 2040.025
+      }
+     }
+    },
+    "7": {
+     "random": {
+      "r90": {
+       "est": 5445.225,
+       "lo": 5192.925,
+       "hi": 5662.0
+      },
+      "r95": {
+       "est": 5735.59,
+       "lo": 5549.925,
+       "hi": 5896.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 534,
+       "lo": 431.0,
+       "hi": 614.0999999999999
+      },
+      "r95": {
+       "est": 683,
+       "lo": 560.95,
+       "hi": 925.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 524,
+       "lo": 431.0,
+       "hi": 613.0
+      },
+      "r95": {
+       "est": 659,
+       "lo": 553.975,
+       "hi": 874.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 534,
+       "lo": 425.0,
+       "hi": 614.0999999999999
+      },
+      "r95": {
+       "est": 683,
+       "lo": 560.95,
+       "hi": 925.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 476,
+       "lo": 426.0,
+       "hi": 615.0
+      },
+      "r95": {
+       "est": 684,
+       "lo": 494.925,
+       "hi": 925.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 490,
+       "lo": 427.0,
+       "hi": 532.0
+      },
+      "r95": {
+       "est": 647,
+       "lo": 478.0,
+       "hi": 925.025
+      }
+     }
+    },
+    "8": {
+     "random": {
+      "r90": {
+       "est": 5944.095,
+       "lo": 5826.925,
+       "hi": 6055.025
+      },
+      "r95": {
+       "est": 6272.58,
+       "lo": 6182.0,
+       "hi": 6357.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1241,
+       "lo": 1181.0,
+       "hi": 1328.05
+      },
+      "r95": {
+       "est": 1501,
+       "lo": 1389.925,
+       "hi": 1590.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 2621,
+       "lo": 2543.0,
+       "hi": 2701.0
+      },
+      "r95": {
+       "est": 2782,
+       "lo": 2702.0,
+       "hi": 2875.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1241,
+       "lo": 1181.0,
+       "hi": 1328.05
+      },
+      "r95": {
+       "est": 1475,
+       "lo": 1384.975,
+       "hi": 1554.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1241,
+       "lo": 1181.0,
+       "hi": 1328.05
+      },
+      "r95": {
+       "est": 1501,
+       "lo": 1389.925,
+       "hi": 1590.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1241,
+       "lo": 1181.0,
+       "hi": 1328.05
+      },
+      "r95": {
+       "est": 1494,
+       "lo": 1387.975,
+       "hi": 1577.0
+      }
+     }
+    },
+    "9": {
+     "random": {
+      "r90": {
+       "est": 459.675,
+       "lo": 413.0,
+       "hi": 487.0
+      },
+      "r95": {
+       "est": 485.805,
+       "lo": 447.0,
+       "hi": 504.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 89,
+       "lo": 71.0,
+       "hi": 105.0
+      },
+      "r95": {
+       "est": 92,
+       "lo": 76.0,
+       "hi": 109.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 89,
+       "lo": 71.0,
+       "hi": 105.0
+      },
+      "r95": {
+       "est": 92,
+       "lo": 76.0,
+       "hi": 109.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 89,
+       "lo": 71.0,
+       "hi": 105.0
+      },
+      "r95": {
+       "est": 92,
+       "lo": 76.0,
+       "hi": 109.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 89,
+       "lo": 71.0,
+       "hi": 105.0
+      },
+      "r95": {
+       "est": 92,
+       "lo": 76.0,
+       "hi": 109.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 89,
+       "lo": 71.0,
+       "hi": 105.0
+      },
+      "r95": {
+       "est": 92,
+       "lo": 76.0,
+       "hi": 109.0
+      }
+     }
+    }
+   },
+   "per_fold_delta": {
+    "0": {
+     "sigma_gate": {
+      "r90": {
+       "est": 3993,
+       "lo": 674.925,
+       "hi": 4065.025,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 3805,
+       "lo": 3684.9,
+       "hi": 3916.1,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": -3.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1478,
+       "lo": 1408.975,
+       "hi": 1552.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1407,
+       "lo": 1342.0,
+       "hi": 1506.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": -4.0,
+       "hi": 6.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -31,
+       "lo": -51.0,
+       "hi": 8.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -3,
+       "lo": -12.0,
+       "hi": 35.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -4,
+       "lo": -13.0,
+       "hi": 40.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "r90": {
+       "est": 32,
+       "lo": -5.0,
+       "hi": 96.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 75,
+       "lo": -5.0,
+       "hi": 358.025,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": -2.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 5,
+       "lo": -23.0,
+       "hi": 8.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": -7.024999999999999,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": -6.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "r90": {
+       "est": 2062,
+       "lo": 1974.975,
+       "hi": 2154.025,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1921,
+       "lo": 1829.0,
+       "hi": 2041.125,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": -11,
+       "lo": -26.0,
+       "hi": 10.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -19,
+       "lo": -43.025,
+       "hi": 19.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": -2.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -18,
+       "lo": -33.0,
+       "hi": -1.0,
+       "verdict": "beats"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": -3,
+       "lo": -8.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -36,
+       "lo": -60.0,
+       "hi": -6.0,
+       "verdict": "beats"
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      },
+      "r95": {
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "verdict": "n/a"
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "r90": {
+       "est": 882,
+       "lo": 828.0,
+       "hi": 953.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 892,
+       "lo": 814.975,
+       "hi": 945.025,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "r90": {
+       "est": -10,
+       "lo": -24.0,
+       "hi": 34.049999999999955,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -24,
+       "lo": -67.025,
+       "hi": 131.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": -4.024999999999999,
+       "hi": 1.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": -58,
+       "lo": -89.0,
+       "hi": 4.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 1,
+       "lo": -76.025,
+       "hi": 3.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": -44,
+       "lo": -102.05,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -36,
+       "lo": -177.0,
+       "hi": 1.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1380,
+       "lo": 1292.0,
+       "hi": 1441.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1281,
+       "lo": 1195.0,
+       "hi": 1379.125,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -26,
+       "lo": -52.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -7,
+       "lo": -23.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    }
+   },
+   "pooled": {
+    "random": {
+     "r90": {
+      "est": 44108.03,
+      "lo": 27535.825,
+      "hi": 57164.825
+     },
+     "r95": {
+      "est": 46533.96,
+      "lo": 28934.325,
+      "hi": 60259.649999999994
+     }
+    },
+    "point": {
+     "r90": {
+      "est": 7740,
+      "lo": 4196.675,
+      "hi": 11667.399999999998
+     },
+     "r95": {
+      "est": 9268,
+      "lo": 5112.6,
+      "hi": 13795.05
+     }
+    },
+    "sigma_gate": {
+     "r90": {
+      "est": 26842,
+      "lo": 11101.925,
+      "hi": 36149.924999999996
+     },
+     "r95": {
+      "est": 27482,
+      "lo": 17488.125,
+      "hi": 37167.9
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": 7740,
+      "lo": 4150.8,
+      "hi": 11667.399999999998
+     },
+     "r95": {
+      "est": 9062,
+      "lo": 5258.0,
+      "hi": 13609.099999999999
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 7740,
+      "lo": 4196.675,
+      "hi": 11667.399999999998
+     },
+     "r95": {
+      "est": 9262,
+      "lo": 5049.375,
+      "hi": 13795.05
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": 7740,
+      "lo": 4174.975,
+      "hi": 11667.399999999998
+     },
+     "r95": {
+      "est": 9203,
+      "lo": 4974.95,
+      "hi": 13743.675
+     }
+    }
+   },
+   "pooled_delta": {
+    "sigma_gate": {
+     "r90": {
+      "est": 19102,
+      "lo": 6739.375000000003,
+      "hi": 26591.1,
+      "verdict": "loses"
+     },
+     "r95": {
+      "est": 18214,
+      "lo": 10695.925,
+      "hi": 25565.649999999998,
+      "verdict": "loses"
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": 0,
+      "lo": -52.025,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": -206,
+      "lo": -422.075,
+      "hi": 1405.2749999999996,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": -6,
+      "lo": -157.025,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": 0,
+      "lo": -16.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": -65,
+      "lo": -289.05,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     }
+    }
+   }
+  },
+  "W3": {
+   "label": "Ef <= -2.0 eV/atom",
+   "per_fold": {
+    "0": {
+     "random": {
+      "r90": {
+       "est": 6461.745,
+       "lo": 6428.975,
+       "hi": 6491.025
+      },
+      "r95": {
+       "est": 6819.72,
+       "lo": 6796.975,
+       "hi": 6842.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 4701,
+       "lo": 4635.0,
+       "hi": 4765.025
+      },
+      "r95": {
+       "est": 4987,
+       "lo": 4916.0,
+       "hi": 5055.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 6328,
+       "lo": 6293.975,
+       "hi": 6361.0
+      },
+      "r95": {
+       "est": 6588,
+       "lo": 6554.0,
+       "hi": 6622.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 4701,
+       "lo": 4635.0,
+       "hi": 4765.025
+      },
+      "r95": {
+       "est": 4987,
+       "lo": 4916.0,
+       "hi": 5055.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 4701,
+       "lo": 4635.0,
+       "hi": 4765.025
+      },
+      "r95": {
+       "est": 4987,
+       "lo": 4916.0,
+       "hi": 5055.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 4701,
+       "lo": 4635.0,
+       "hi": 4765.025
+      },
+      "r95": {
+       "est": 4987,
+       "lo": 4916.0,
+       "hi": 5055.0
+      }
+     }
+    },
+    "1": {
+     "random": {
+      "r90": {
+       "est": 6209.895,
+       "lo": 6073.0,
+       "hi": 6329.05
+      },
+      "r95": {
+       "est": 6555.265,
+       "lo": 6459.95,
+       "hi": 6640.025
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 857,
+       "lo": 809.0,
+       "hi": 908.0
+      },
+      "r95": {
+       "est": 924,
+       "lo": 870.0,
+       "hi": 976.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 1949,
+       "lo": 1878.0,
+       "hi": 2019.025
+      },
+      "r95": {
+       "est": 1996,
+       "lo": 1924.0,
+       "hi": 2068.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 857,
+       "lo": 809.0,
+       "hi": 908.0
+      },
+      "r95": {
+       "est": 924,
+       "lo": 870.0,
+       "hi": 976.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 857,
+       "lo": 809.0,
+       "hi": 908.0
+      },
+      "r95": {
+       "est": 924,
+       "lo": 870.0,
+       "hi": 976.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 857,
+       "lo": 809.0,
+       "hi": 908.0
+      },
+      "r95": {
+       "est": 924,
+       "lo": 870.0,
+       "hi": 976.0
+      }
+     }
+    },
+    "2": {
+     "random": {
+      "r90": {
+       "est": 2273.27,
+       "lo": 2238.0,
+       "hi": 2306.0
+      },
+      "r95": {
+       "est": 2401.38,
+       "lo": 2376.0,
+       "hi": 2424.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 992,
+       "lo": 949.0,
+       "hi": 1035.0
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1025.0,
+       "hi": 1118.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 992,
+       "lo": 949.0,
+       "hi": 1035.0
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1025.0,
+       "hi": 1118.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 992,
+       "lo": 949.0,
+       "hi": 1035.0
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1025.0,
+       "hi": 1118.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 992,
+       "lo": 949.0,
+       "hi": 1035.0
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1025.0,
+       "hi": 1118.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 992,
+       "lo": 949.0,
+       "hi": 1035.0
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1025.0,
+       "hi": 1118.025
+      }
+     }
+    },
+    "3": {
+     "random": {
+      "r90": {
+       "est": 6904.81,
+       "lo": 6708.975,
+       "hi": 7097.025
+      },
+      "r95": {
+       "est": 7290.93,
+       "lo": 7137.0,
+       "hi": 7420.05
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 521,
+       "lo": 479.975,
+       "hi": 563.05
+      },
+      "r95": {
+       "est": 578,
+       "lo": 530.0,
+       "hi": 640.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 530,
+       "lo": 487.0,
+       "hi": 574.0
+      },
+      "r95": {
+       "est": 650,
+       "lo": 558.95,
+       "hi": 706.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 521,
+       "lo": 479.975,
+       "hi": 563.05
+      },
+      "r95": {
+       "est": 578,
+       "lo": 530.0,
+       "hi": 640.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 521,
+       "lo": 479.975,
+       "hi": 563.05
+      },
+      "r95": {
+       "est": 578,
+       "lo": 530.0,
+       "hi": 640.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 521,
+       "lo": 479.975,
+       "hi": 563.05
+      },
+      "r95": {
+       "est": 578,
+       "lo": 530.0,
+       "hi": 640.025
+      }
+     }
+    },
+    "4": {
+     "random": {
+      "r90": {
+       "est": 5494.255,
+       "lo": 5430.975,
+       "hi": 5550.025
+      },
+      "r95": {
+       "est": 5798.04,
+       "lo": 5752.975,
+       "hi": 5838.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 1943,
+       "lo": 1881.975,
+       "hi": 2011.025
+      },
+      "r95": {
+       "est": 2078,
+       "lo": 2012.0,
+       "hi": 2149.025
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 3198,
+       "lo": 3127.0,
+       "hi": 3272.025
+      },
+      "r95": {
+       "est": 3305,
+       "lo": 3231.0,
+       "hi": 3383.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 1943,
+       "lo": 1881.975,
+       "hi": 2011.025
+      },
+      "r95": {
+       "est": 2078,
+       "lo": 2012.0,
+       "hi": 2149.025
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 1943,
+       "lo": 1881.975,
+       "hi": 2011.025
+      },
+      "r95": {
+       "est": 2078,
+       "lo": 2012.0,
+       "hi": 2149.025
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 1943,
+       "lo": 1881.975,
+       "hi": 2011.025
+      },
+      "r95": {
+       "est": 2078,
+       "lo": 2012.0,
+       "hi": 2149.025
+      }
+     }
+    },
+    "5": {
+     "random": {
+      "r90": {
+       "est": 86.72,
+       "lo": 41.0,
+       "hi": 101.0
+      },
+      "r95": {
+       "est": 86.72,
+       "lo": 41.0,
+       "hi": 101.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 10.0
+      },
+      "r95": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 11.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 10.0
+      },
+      "r95": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 11.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 10.0
+      },
+      "r95": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 11.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 10.0
+      },
+      "r95": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 11.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 10.0
+      },
+      "r95": {
+       "est": 6,
+       "lo": 2.0,
+       "hi": 11.0
+      }
+     }
+    },
+    "6": {
+     "random": {
+      "r90": {
+       "est": 4797.92,
+       "lo": 4768.0,
+       "hi": 4829.0
+      },
+      "r95": {
+       "est": 5064.92,
+       "lo": 5042.0,
+       "hi": 5087.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 3234,
+       "lo": 3176.0,
+       "hi": 3292.025
+      },
+      "r95": {
+       "est": 3431,
+       "lo": 3368.0,
+       "hi": 3492.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 4004,
+       "lo": 3951.0,
+       "hi": 4053.025
+      },
+      "r95": {
+       "est": 4194,
+       "lo": 4139.0,
+       "hi": 4246.025
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 3234,
+       "lo": 3176.0,
+       "hi": 3292.025
+      },
+      "r95": {
+       "est": 3431,
+       "lo": 3368.0,
+       "hi": 3492.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 3234,
+       "lo": 3176.0,
+       "hi": 3292.025
+      },
+      "r95": {
+       "est": 3431,
+       "lo": 3368.0,
+       "hi": 3492.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 3234,
+       "lo": 3176.0,
+       "hi": 3292.025
+      },
+      "r95": {
+       "est": 3431,
+       "lo": 3368.0,
+       "hi": 3492.0
+      }
+     }
+    },
+    "7": {
+     "random": {
+      "r90": {
+       "est": 5460.265,
+       "lo": 5261.825,
+       "hi": 5625.075
+      },
+      "r95": {
+       "est": 5762.03,
+       "lo": 5593.975,
+       "hi": 5882.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 448,
+       "lo": 397.0,
+       "hi": 534.05
+      },
+      "r95": {
+       "est": 618,
+       "lo": 514.95,
+       "hi": 749.05
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 454,
+       "lo": 399.95,
+       "hi": 543.025
+      },
+      "r95": {
+       "est": 626,
+       "lo": 517.95,
+       "hi": 801.1249999999999
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 450,
+       "lo": 383.95,
+       "hi": 534.05
+      },
+      "r95": {
+       "est": 618,
+       "lo": 514.95,
+       "hi": 749.05
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 447,
+       "lo": 396.975,
+       "hi": 502.0
+      },
+      "r95": {
+       "est": 619,
+       "lo": 464.975,
+       "hi": 749.05
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 447,
+       "lo": 396.975,
+       "hi": 502.025
+      },
+      "r95": {
+       "est": 520,
+       "lo": 469.0,
+       "hi": 749.05
+      }
+     }
+    },
+    "8": {
+     "random": {
+      "r90": {
+       "est": 5943.965,
+       "lo": 5903.0,
+       "hi": 5985.0
+      },
+      "r95": {
+       "est": 6272.935,
+       "lo": 6247.0,
+       "hi": 6300.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 3661,
+       "lo": 3591.95,
+       "hi": 3727.025
+      },
+      "r95": {
+       "est": 3882,
+       "lo": 3811.975,
+       "hi": 3957.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 4448,
+       "lo": 4383.975,
+       "hi": 4514.025
+      },
+      "r95": {
+       "est": 4654,
+       "lo": 4587.975,
+       "hi": 4723.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 3661,
+       "lo": 3591.95,
+       "hi": 3727.025
+      },
+      "r95": {
+       "est": 3882,
+       "lo": 3811.975,
+       "hi": 3957.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 3661,
+       "lo": 3591.95,
+       "hi": 3727.025
+      },
+      "r95": {
+       "est": 3882,
+       "lo": 3811.975,
+       "hi": 3957.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 3661,
+       "lo": 3591.95,
+       "hi": 3727.025
+      },
+      "r95": {
+       "est": 3882,
+       "lo": 3811.975,
+       "hi": 3957.0
+      }
+     }
+    },
+    "9": {
+     "random": {
+      "r90": {
+       "est": 455.39,
+       "lo": 428.975,
+       "hi": 481.0
+      },
+      "r95": {
+       "est": 483.485,
+       "lo": 462.0,
+       "hi": 500.0
+      }
+     },
+     "point": {
+      "r90": {
+       "est": 105,
+       "lo": 90.0,
+       "hi": 124.0
+      },
+      "r95": {
+       "est": 115,
+       "lo": 98.0,
+       "hi": 138.0
+      }
+     },
+     "sigma_gate": {
+      "r90": {
+       "est": 105,
+       "lo": 90.0,
+       "hi": 124.0
+      },
+      "r95": {
+       "est": 115,
+       "lo": 98.0,
+       "hi": 138.0
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 105,
+       "lo": 90.0,
+       "hi": 124.0
+      },
+      "r95": {
+       "est": 115,
+       "lo": 98.0,
+       "hi": 138.0
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 105,
+       "lo": 90.0,
+       "hi": 124.0
+      },
+      "r95": {
+       "est": 115,
+       "lo": 98.0,
+       "hi": 138.0
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 105,
+       "lo": 90.0,
+       "hi": 124.0
+      },
+      "r95": {
+       "est": 115,
+       "lo": 98.0,
+       "hi": 138.0
+      }
+     }
+    }
+   },
+   "per_fold_delta": {
+    "0": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1627,
+       "lo": 1552.0,
+       "hi": 1694.05,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1601,
+       "lo": 1527.975,
+       "hi": 1667.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1092,
+       "lo": 1034.975,
+       "hi": 1153.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1072,
+       "lo": 1011.975,
+       "hi": 1133.025,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "r90": {
+       "est": 9,
+       "lo": -4.0,
+       "hi": 23.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 72,
+       "lo": 6.0,
+       "hi": 96.02499999999998,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "r90": {
+       "est": 1255,
+       "lo": 1192.975,
+       "hi": 1316.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 1227,
+       "lo": 1164.0,
+       "hi": 1288.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "r90": {
+       "est": 770,
+       "lo": 721.95,
+       "hi": 822.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 763,
+       "lo": 714.0,
+       "hi": 816.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "r90": {
+       "est": 6,
+       "lo": -8.024999999999999,
+       "hi": 46.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 8,
+       "lo": -38.0,
+       "hi": 90.09999999999991,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 2,
+       "lo": -31.0,
+       "hi": 5.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": -1,
+       "lo": -51.025,
+       "hi": 10.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 1,
+       "lo": -86.0,
+       "hi": 4.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": -1,
+       "lo": -40.05,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": -98,
+       "lo": -171.025,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "r90": {
+       "est": 787,
+       "lo": 737.0,
+       "hi": 838.0,
+       "verdict": "loses"
+      },
+      "r95": {
+       "est": 772,
+       "lo": 719.975,
+       "hi": 818.0,
+       "verdict": "loses"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_shipped_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_nested_lofo_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     },
+     "interval_distance_bin_q": {
+      "r90": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      },
+      "r95": {
+       "est": 0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "verdict": "inconclusive"
+      }
+     }
+    }
+   },
+   "pooled": {
+    "random": {
+     "r90": {
+      "est": 44095.74,
+      "lo": 27601.25,
+      "hi": 57212.175
+     },
+     "r95": {
+      "est": 46542.05,
+      "lo": 29038.825,
+      "hi": 60250.049999999996
+     }
+    },
+    "point": {
+     "r90": {
+      "est": 16288,
+      "lo": 7325.325,
+      "hi": 26100.02499999999
+     },
+     "r95": {
+      "est": 17414,
+      "lo": 8005.025000000001,
+      "hi": 27748.324999999986
+     }
+    },
+    "sigma_gate": {
+     "r90": {
+      "est": 31013,
+      "lo": 19337.7,
+      "hi": 41242.475
+     },
+     "r95": {
+      "est": 31918,
+      "lo": 20152.7,
+      "hi": 42521.6
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": 16288,
+      "lo": 7325.325,
+      "hi": 26100.02499999999
+     },
+     "r95": {
+      "est": 17414,
+      "lo": 8005.025000000001,
+      "hi": 27748.324999999986
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 16288,
+      "lo": 7325.325,
+      "hi": 26100.02499999999
+     },
+     "r95": {
+      "est": 17414,
+      "lo": 8005.025000000001,
+      "hi": 27748.324999999986
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": 16288,
+      "lo": 7325.325,
+      "hi": 26100.02499999999
+     },
+     "r95": {
+      "est": 17414,
+      "lo": 8005.025000000001,
+      "hi": 27748.324999999986
+     }
+    }
+   },
+   "pooled_delta": {
+    "sigma_gate": {
+     "r90": {
+      "est": 14725,
+      "lo": 7826.95,
+      "hi": 21901.7,
+      "verdict": "loses"
+     },
+     "r95": {
+      "est": 14504,
+      "lo": 7707.2,
+      "hi": 21626.95,
+      "verdict": "loses"
+     }
+    },
+    "interval_shipped_q": {
+     "r90": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_nested_lofo_q": {
+     "r90": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     }
+    },
+    "interval_distance_bin_q": {
+     "r90": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     },
+     "r95": {
+      "est": 0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "verdict": "inconclusive"
+     }
+    }
+   }
+  }
+ },
+ "hard_block": {
+  "W1": {
+   "label": "|Ef| in [1.2, 1.6] eV/atom",
+   "per_fold": {
+    "0": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 5893,
+       "lo": 5829.0,
+       "hi": 5953.075
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 505,
+        "lo": 433.975,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 580,
+        "lo": 514.975,
+        "hi": 661.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 788,
+       "lo": 737.0,
+       "hi": 838.0
+      },
+      "recall": {
+       "est": 0.994413407821229,
+       "lo": 0.9859914304704933,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.994413407821229,
+      "evals_to": {
+       "r90": {
+        "est": 505,
+        "lo": 433.975,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 580,
+        "lo": 514.975,
+        "hi": 661.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1085,
+       "lo": 1025.0,
+       "hi": 1140.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 505,
+        "lo": 433.975,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 580,
+        "lo": 514.975,
+        "hi": 661.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1012,
+       "lo": 954.975,
+       "hi": 1066.025
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 505,
+        "lo": 433.975,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 580,
+        "lo": 514.975,
+        "hi": 661.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1834,
+       "lo": 1766.975,
+       "hi": 1906.05
+      },
+      "recall": {
+       "est": 0.793939393939394,
+       "lo": 0.7576893939393939,
+       "hi": 0.8283433133732535
+      },
+      "precision": {
+       "est": 0.9357142857142857,
+       "lo": 0.9109390232686472,
+       "hi": 0.9588464199239017
+      },
+      "max_recall": 0.793939393939394,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 79.4%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 79.4%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 755,
+       "lo": 705.0,
+       "hi": 807.0
+      },
+      "recall": {
+       "est": 0.9090909090909091,
+       "lo": 0.8856520677303811,
+       "hi": 0.9347035204412718
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9090909090909091,
+      "evals_to": {
+       "r90": {
+        "est": 713,
+        "lo": 656.575,
+        "hi": 765.425,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 90.9%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1053,
+       "lo": 994.925,
+       "hi": 1110.0
+      },
+      "recall": {
+       "est": 0.9797979797979798,
+       "lo": 0.966353007713989,
+       "hi": 0.990680131645145
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9797979797979798,
+      "evals_to": {
+       "r90": {
+        "est": 726,
+        "lo": 660.975,
+        "hi": 786.025,
+        "note": null
+       },
+       "r95": {
+        "est": 887,
+        "lo": 810.975,
+        "hi": 963.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1086,
+       "lo": 1026.0,
+       "hi": 1145.025
+      },
+      "recall": {
+       "est": 0.9878787878787879,
+       "lo": 0.9774590163934426,
+       "hi": 0.9959923839695358
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9878787878787879,
+      "evals_to": {
+       "r90": {
+        "est": 726,
+        "lo": 660.975,
+        "hi": 784.025,
+        "note": null
+       },
+       "r95": {
+        "est": 895,
+        "lo": 801.975,
+        "hi": 971.05,
+        "note": null
+       }
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 479,
+        "lo": 441.95,
+        "hi": 532.0,
+        "note": null
+       },
+       "r95": {
+        "est": 561,
+        "lo": 511.0,
+        "hi": 608.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2451,
+       "lo": 2433.975,
+       "hi": 2467.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 479,
+        "lo": 441.95,
+        "hi": 532.0,
+        "note": null
+       },
+       "r95": {
+        "est": 561,
+        "lo": 511.0,
+        "hi": 608.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 479,
+        "lo": 441.95,
+        "hi": 532.0,
+        "note": null
+       },
+       "r95": {
+        "est": 561,
+        "lo": 511.0,
+        "hi": 608.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2524,
+       "lo": 2521.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 479,
+        "lo": 441.95,
+        "hi": 532.0,
+        "note": null
+       },
+       "r95": {
+        "est": 561,
+        "lo": 511.0,
+        "hi": 608.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 4266,
+       "lo": 4176.95,
+       "hi": 4347.0
+      },
+      "recall": {
+       "est": 0.9693251533742331,
+       "lo": 0.9560252554210554,
+       "hi": 0.9813953488372092
+      },
+      "precision": {
+       "est": 0.9648854961832061,
+       "lo": 0.9502246075278986,
+       "hi": 0.9774055635783233
+      },
+      "max_recall": 0.9693251533742331,
+      "evals_to": {
+       "r90": {
+        "est": 934,
+        "lo": 849.975,
+        "hi": 1043.1,
+        "note": null
+       },
+       "r95": {
+        "est": 1222,
+        "lo": 1102.0,
+        "hi": 1626.7999999999997,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 1137,
+       "lo": 1077.95,
+       "hi": 1196.05
+      },
+      "recall": {
+       "est": 0.9294478527607362,
+       "lo": 0.9096984012580265,
+       "hi": 0.9492767122400052
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9294478527607362,
+      "evals_to": {
+       "r90": {
+        "est": 1036,
+        "lo": 950.875,
+        "hi": 1108.0,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 1060.225,
+        "hi": 1168.05,
+        "note": "target unreachable (max recall 92.9%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1474,
+       "lo": 1404.0,
+       "hi": 1539.0
+      },
+      "recall": {
+       "est": 0.9800613496932515,
+       "lo": 0.9688854166666667,
+       "hi": 0.9907124331877061
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9800613496932515,
+      "evals_to": {
+       "r90": {
+        "est": 1037,
+        "lo": 950.975,
+        "hi": 1120.025,
+        "note": null
+       },
+       "r95": {
+        "est": 1270,
+        "lo": 1144.95,
+        "hi": 1378.0749999999998,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1602,
+       "lo": 1530.975,
+       "hi": 1670.0
+      },
+      "recall": {
+       "est": 0.9831288343558282,
+       "lo": 0.9730148005148005,
+       "hi": 0.9925487123873394
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9831288343558282,
+      "evals_to": {
+       "r90": {
+        "est": 1037,
+        "lo": 950.975,
+        "hi": 1120.025,
+        "note": null
+       },
+       "r95": {
+        "est": 1277,
+        "lo": 1143.95,
+        "hi": 1398.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2760,
+       "lo": 2685.95,
+       "hi": 2834.05
+      },
+      "recall": {
+       "est": 0.9444444444444444,
+       "lo": 0.9204191122523845,
+       "hi": 0.9664100731886882
+      },
+      "precision": {
+       "est": 0.9807692307692307,
+       "lo": 0.9637447467467805,
+       "hi": 0.9941353260962769
+      },
+      "max_recall": 0.9444444444444444,
+      "evals_to": {
+       "r90": {
+        "est": 564,
+        "lo": 482.95,
+        "hi": 782.05,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 692.875,
+        "hi": 1194.75,
+        "note": "target unreachable (max recall 94.4%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 638,
+       "lo": 596.0,
+       "hi": 685.0
+      },
+      "recall": {
+       "est": 0.9312169312169312,
+       "lo": 0.905171308576481,
+       "hi": 0.9559258922895286
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9312169312169312,
+      "evals_to": {
+       "r90": {
+        "est": 580,
+        "lo": 517.0,
+        "hi": 637.0,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 587.0,
+        "hi": 683.425,
+        "note": "target unreachable (max recall 93.1%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 843,
+       "lo": 792.0,
+       "hi": 895.0
+      },
+      "recall": {
+       "est": 0.9735449735449735,
+       "lo": 0.9559180225550964,
+       "hi": 0.9886174386231333
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9735449735449735,
+      "evals_to": {
+       "r90": {
+        "est": 571,
+        "lo": 517.0,
+        "hi": 631.025,
+        "note": null
+       },
+       "r95": {
+        "est": 708,
+        "lo": 616.0,
+        "hi": 841.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 798,
+       "lo": 745.0,
+       "hi": 850.0
+      },
+      "recall": {
+       "est": 0.9708994708994709,
+       "lo": 0.9532467532467532,
+       "hi": 0.9862268413404777
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9708994708994709,
+      "evals_to": {
+       "r90": {
+        "est": 571,
+        "lo": 517.0,
+        "hi": 631.0,
+        "note": null
+       },
+       "r95": {
+        "est": 694,
+        "lo": 612.35,
+        "hi": 792.3249999999999,
+        "note": null
+       }
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 15,
+        "lo": 9.0,
+        "hi": 23.0,
+        "note": null
+       },
+       "r95": {
+        "est": 17,
+        "lo": 9.0,
+        "hi": 25.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 15,
+        "lo": 9.0,
+        "hi": 23.0,
+        "note": null
+       },
+       "r95": {
+        "est": 17,
+        "lo": 9.0,
+        "hi": 25.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 15,
+        "lo": 9.0,
+        "hi": 23.0,
+        "note": null
+       },
+       "r95": {
+        "est": 17,
+        "lo": 9.0,
+        "hi": 25.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 15,
+        "lo": 9.0,
+        "hi": 23.0,
+        "note": null
+       },
+       "r95": {
+        "est": 17,
+        "lo": 9.0,
+        "hi": 25.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 989,
+       "lo": 936.95,
+       "hi": 1043.025
+      },
+      "recall": {
+       "est": 0.9328703703703703,
+       "lo": 0.9086919757866954,
+       "hi": 0.9551913152053274
+      },
+      "precision": {
+       "est": 0.9710843373493976,
+       "lo": 0.9533060190128253,
+       "hi": 0.9859525435857402
+      },
+      "max_recall": 0.9328703703703703,
+      "evals_to": {
+       "r90": {
+        "est": 478,
+        "lo": 435.0,
+        "hi": 526.15,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 487.35,
+        "hi": 635.275,
+        "note": "target unreachable (max recall 93.3%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 670,
+       "lo": 624.975,
+       "hi": 718.025
+      },
+      "recall": {
+       "est": 0.9814814814814815,
+       "lo": 0.9671048467688207,
+       "hi": 0.9930078042607045
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9814814814814815,
+      "evals_to": {
+       "r90": {
+        "est": 520,
+        "lo": 478.975,
+        "hi": 570.0,
+        "note": null
+       },
+       "r95": {
+        "est": 588,
+        "lo": 538.0,
+        "hi": 634.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 828,
+       "lo": 774.975,
+       "hi": 879.0
+      },
+      "recall": {
+       "est": 0.9976851851851852,
+       "lo": 0.9925742574257426,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9976851851851852,
+      "evals_to": {
+       "r90": {
+        "est": 520,
+        "lo": 478.975,
+        "hi": 570.0,
+        "note": null
+       },
+       "r95": {
+        "est": 588,
+        "lo": 538.0,
+        "hi": 634.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 771,
+       "lo": 723.0,
+       "hi": 820.025
+      },
+      "recall": {
+       "est": 0.9953703703703703,
+       "lo": 0.9883170730372737,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9953703703703703,
+      "evals_to": {
+       "r90": {
+        "est": 520,
+        "lo": 478.975,
+        "hi": 570.0,
+        "note": null
+       },
+       "r95": {
+        "est": 588,
+        "lo": 538.0,
+        "hi": 634.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 3873,
+       "lo": 3800.0,
+       "hi": 3938.025
+      },
+      "recall": {
+       "est": 0.9709762532981531,
+       "lo": 0.960783477213411,
+       "hi": 0.9810147945174265
+      },
+      "precision": {
+       "est": 0.9658792650918635,
+       "lo": 0.9542600896860987,
+       "hi": 0.9763123370832761
+      },
+      "max_recall": 0.9709762532981531,
+      "evals_to": {
+       "r90": {
+        "est": 1739,
+        "lo": 1639.975,
+        "hi": 1845.025,
+        "note": null
+       },
+       "r95": {
+        "est": 2154,
+        "lo": 2002.0,
+        "hi": 2510.05,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 1912,
+       "lo": 1841.975,
+       "hi": 1987.025
+      },
+      "recall": {
+       "est": 0.9032541776605101,
+       "lo": 0.8848467912139452,
+       "hi": 0.920038479477612
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9032541776605101,
+      "evals_to": {
+       "r90": {
+        "est": 1901,
+        "lo": 1795.0,
+        "hi": 1956.3999999999999,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 90.3%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2273,
+       "lo": 2197.975,
+       "hi": 2354.0
+      },
+      "recall": {
+       "est": 0.9630606860158312,
+       "lo": 0.9515236577439853,
+       "hi": 0.9734450424005219
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9630606860158312,
+      "evals_to": {
+       "r90": {
+        "est": 1919,
+        "lo": 1812.975,
+        "hi": 2019.0,
+        "note": null
+       },
+       "r95": {
+        "est": 2202,
+        "lo": 2104.0,
+        "hi": 2291.3,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2398,
+       "lo": 2324.975,
+       "hi": 2478.0
+      },
+      "recall": {
+       "est": 0.9727352682497801,
+       "lo": 0.962429543651622,
+       "hi": 0.9811341850339218
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9727352682497801,
+      "evals_to": {
+       "r90": {
+        "est": 1919,
+        "lo": 1812.975,
+        "hi": 2021.025,
+        "note": null
+       },
+       "r95": {
+        "est": 2224,
+        "lo": 2116.0,
+        "hi": 2332.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1745,
+       "lo": 1676.95,
+       "hi": 1821.0
+      },
+      "recall": {
+       "est": 0.892271662763466,
+       "lo": 0.8626989881723691,
+       "hi": 0.9187606136227141
+      },
+      "precision": {
+       "est": 0.9338235294117647,
+       "lo": 0.9086642137923656,
+       "hi": 0.9561860373241027
+      },
+      "max_recall": 0.892271662763466,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": 411.825,
+        "hi": 561.7249999999999,
+        "note": "target unreachable (max recall 89.2%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 89.2%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 643,
+       "lo": 598.0,
+       "hi": 691.0
+      },
+      "recall": {
+       "est": 0.927400468384075,
+       "lo": 0.9006730259824021,
+       "hi": 0.9498937908496732
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.927400468384075,
+      "evals_to": {
+       "r90": {
+        "est": 561,
+        "lo": 508.0,
+        "hi": 618.6,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 572.6,
+        "hi": 680.0,
+        "note": "target unreachable (max recall 92.7%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 795,
+       "lo": 745.0,
+       "hi": 845.0
+      },
+      "recall": {
+       "est": 0.9812646370023419,
+       "lo": 0.9657697524868539,
+       "hi": 0.9927888938848921
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9812646370023419,
+      "evals_to": {
+       "r90": {
+        "est": 563,
+        "lo": 508.0,
+        "hi": 625.0,
+        "note": null
+       },
+       "r95": {
+        "est": 668,
+        "lo": 610.0,
+        "hi": 735.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 737,
+       "lo": 688.0,
+       "hi": 784.0
+      },
+      "recall": {
+       "est": 0.9625292740046838,
+       "lo": 0.9429160374509212,
+       "hi": 0.9786273578314937
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9625292740046838,
+      "evals_to": {
+       "r90": {
+        "est": 563,
+        "lo": 508.0,
+        "hi": 624.0,
+        "note": null
+       },
+       "r95": {
+        "est": 678,
+        "lo": 608.5,
+        "hi": 735.5,
+        "note": null
+       }
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 103,
+        "lo": 83.0,
+        "hi": 176.02499999999998,
+        "note": null
+       },
+       "r95": {
+        "est": 184,
+        "lo": 102.0,
+        "hi": 225.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 493,
+       "lo": 485.0,
+       "hi": 501.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 103,
+        "lo": 83.0,
+        "hi": 176.02499999999998,
+        "note": null
+       },
+       "r95": {
+        "est": 184,
+        "lo": 102.0,
+        "hi": 225.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 103,
+        "lo": 83.0,
+        "hi": 176.02499999999998,
+        "note": null
+       },
+       "r95": {
+        "est": 184,
+        "lo": 102.0,
+        "hi": 225.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 103,
+        "lo": 83.0,
+        "hi": 176.02499999999998,
+        "note": null
+       },
+       "r95": {
+        "est": 184,
+        "lo": 102.0,
+        "hi": 225.0,
+        "note": null
+       }
+      }
+     }
+    }
+   },
+   "pooled": {
+    "sigma_gate": {
+     "evaluations": {
+      "est": 24499,
+      "lo": 13972.675,
+      "hi": 34883.85
+     },
+     "recall": {
+      "est": 0.9426678848789402,
+      "lo": 0.891116051347485,
+      "hi": 0.9748980066668238
+     },
+     "precision": {
+      "est": 0.9683247301736274,
+      "lo": 0.9543201760374284,
+      "hi": 0.9835769588050197
+     },
+     "max_recall": 0.9426678848789402,
+     "evals_to": {
+      "r90": {
+       "est": 6192,
+       "lo": 3536.7,
+       "hi": 9566.000000000002,
+       "note": null
+      },
+      "r95": {
+       "est": null,
+       "lo": 4611.575,
+       "hi": 15255.949999999999,
+       "note": "target unreachable (max recall 94.3%)"
+      }
+     }
+    },
+    "interval_shipped_q": {
+     "evaluations": {
+      "est": 9588,
+      "lo": 5763.625,
+      "hi": 14311.5
+     },
+     "recall": {
+      "est": 0.9387848332571951,
+      "lo": 0.9177211597867786,
+      "hi": 0.9697174963310972
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9387848332571951,
+     "evals_to": {
+      "r90": {
+       "est": 6414,
+       "lo": 3591.825,
+       "hi": 9832.449999999999,
+       "note": null
+      },
+      "r95": {
+       "est": null,
+       "lo": 3769.45,
+       "hi": 9111.95,
+       "note": "target unreachable (max recall 93.9%)"
+      }
+     }
+    },
+    "interval_nested_lofo_q": {
+     "evaluations": {
+      "est": 11490,
+      "lo": 7178.7,
+      "hi": 16116.124999999998
+     },
+     "recall": {
+      "est": 0.9808131566925536,
+      "lo": 0.9716559198485605,
+      "hi": 0.9923901260953119
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9808131566925536,
+     "evals_to": {
+      "r90": {
+       "est": 6424,
+       "lo": 3591.925,
+       "hi": 9868.875,
+       "note": null
+      },
+      "r95": {
+       "est": 7764,
+       "lo": 4385.45,
+       "hi": 11853.425,
+       "note": null
+      }
+     }
+    },
+    "interval_distance_bin_q": {
+     "evaluations": {
+      "est": 11540,
+      "lo": 6986.9,
+      "hi": 16360.175
+     },
+     "recall": {
+      "est": 0.9824120603015075,
+      "lo": 0.9751403280794321,
+      "hi": 0.9921157645442521
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9824120603015075,
+     "evals_to": {
+      "r90": {
+       "est": 6422,
+       "lo": 3591.925,
+       "hi": 9869.15,
+       "note": null
+      },
+      "r95": {
+       "est": 7750,
+       "lo": 4397.2,
+       "hi": 11879.65,
+       "note": null
+      }
+     }
+    }
+   }
+  },
+  "W2": {
+   "label": "|Ef| in [2.0, 2.4] eV/atom",
+   "per_fold": {
+    "0": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 5893,
+       "lo": 5829.0,
+       "hi": 5953.075
+      },
+      "recall": {
+       "est": 0.9616055846422339,
+       "lo": 0.9521492759345516,
+       "hi": 0.9701334266319639
+      },
+      "precision": {
+       "est": 0.9927927927927928,
+       "lo": 0.9886766586258786,
+       "hi": 0.9964051405231957
+      },
+      "max_recall": 0.9616055846422339,
+      "evals_to": {
+       "r90": {
+        "est": 1831,
+        "lo": 1741.975,
+        "hi": 1920.1,
+        "note": null
+       },
+       "r95": {
+        "est": 2551,
+        "lo": 2243.0,
+        "hi": 2873.325,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2643,
+       "lo": 2558.0,
+       "hi": 2725.0
+      },
+      "recall": {
+       "est": 0.9790575916230366,
+       "lo": 0.9719527956687714,
+       "hi": 0.9857063976573358
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9790575916230366,
+      "evals_to": {
+       "r90": {
+        "est": 1907,
+        "lo": 1830.925,
+        "hi": 1981.0,
+        "note": null
+       },
+       "r95": {
+        "est": 2187,
+        "lo": 2073.975,
+        "hi": 2296.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 3367,
+       "lo": 3286.0,
+       "hi": 3448.0
+      },
+      "recall": {
+       "est": 0.9988365328679465,
+       "lo": 0.9970255357496954,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9988365328679465,
+      "evals_to": {
+       "r90": {
+        "est": 1907,
+        "lo": 1830.925,
+        "hi": 1981.0,
+        "note": null
+       },
+       "r95": {
+        "est": 2187,
+        "lo": 2073.975,
+        "hi": 2297.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 3136,
+       "lo": 3055.975,
+       "hi": 3220.025
+      },
+      "recall": {
+       "est": 0.9959278650378127,
+       "lo": 0.9926419559578237,
+       "hi": 0.9988304435153305
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9959278650378127,
+      "evals_to": {
+       "r90": {
+        "est": 1907,
+        "lo": 1830.925,
+        "hi": 1981.0,
+        "note": null
+       },
+       "r95": {
+        "est": 2187,
+        "lo": 2073.975,
+        "hi": 2297.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1834,
+       "lo": 1766.975,
+       "hi": 1906.05
+      },
+      "recall": {
+       "est": 0.9294478527607362,
+       "lo": 0.9009211007057285,
+       "hi": 0.9559782930147276
+      },
+      "precision": {
+       "est": 0.9439252336448598,
+       "lo": 0.9185333590364985,
+       "hi": 0.9685608064421325
+      },
+      "max_recall": 0.9294478527607362,
+      "evals_to": {
+       "r90": {
+        "est": 374,
+        "lo": 309.4,
+        "hi": 488.0,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 399.0,
+        "hi": 667.8,
+        "note": "target unreachable (max recall 92.9%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 493,
+       "lo": 452.975,
+       "hi": 532.025
+      },
+      "recall": {
+       "est": 0.9447852760736196,
+       "lo": 0.919222818739346,
+       "hi": 0.9675377042312526
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9447852760736196,
+      "evals_to": {
+       "r90": {
+        "est": 440,
+        "lo": 400.0,
+        "hi": 484.07499999999993,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 442.95,
+        "hi": 523.0,
+        "note": "target unreachable (max recall 94.5%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 597,
+       "lo": 555.0,
+       "hi": 640.025
+      },
+      "recall": {
+       "est": 0.9693251533742331,
+       "lo": 0.9480042342978123,
+       "hi": 0.9868926019335856
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9693251533742331,
+      "evals_to": {
+       "r90": {
+        "est": 440,
+        "lo": 399.975,
+        "hi": 485.0,
+        "note": null
+       },
+       "r95": {
+        "est": 537,
+        "lo": 459.0,
+        "hi": 587.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 595,
+       "lo": 551.0,
+       "hi": 637.025
+      },
+      "recall": {
+       "est": 0.9693251533742331,
+       "lo": 0.9493225594997984,
+       "hi": 0.9873025919228451
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9693251533742331,
+      "evals_to": {
+       "r90": {
+        "est": 440,
+        "lo": 399.975,
+        "hi": 485.0,
+        "note": null
+       },
+       "r95": {
+        "est": 536,
+        "lo": 459.0,
+        "hi": 595.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 614,
+        "lo": 567.0,
+        "hi": 657.0749999999999,
+        "note": null
+       },
+       "r95": {
+        "est": 681,
+        "lo": 627.0,
+        "hi": 736.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2253,
+       "lo": 2221.975,
+       "hi": 2282.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 614,
+        "lo": 567.0,
+        "hi": 657.0749999999999,
+        "note": null
+       },
+       "r95": {
+        "est": 681,
+        "lo": 627.0,
+        "hi": 736.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 614,
+        "lo": 567.0,
+        "hi": 657.0749999999999,
+        "note": null
+       },
+       "r95": {
+        "est": 681,
+        "lo": 627.0,
+        "hi": 736.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 614,
+        "lo": 567.0,
+        "hi": 657.0749999999999,
+        "note": null
+       },
+       "r95": {
+        "est": 681,
+        "lo": 627.0,
+        "hi": 736.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 4266,
+       "lo": 4176.95,
+       "hi": 4347.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 0.9871382636655949,
+       "lo": 0.9736776534359154,
+       "hi": 0.9970246848739496
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 463,
+        "lo": 421.975,
+        "hi": 535.025,
+        "note": null
+       },
+       "r95": {
+        "est": 598,
+        "lo": 512.95,
+        "hi": 702.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 588,
+       "lo": 540.0,
+       "hi": 634.0
+      },
+      "recall": {
+       "est": 0.9446254071661238,
+       "lo": 0.9175227321108171,
+       "hi": 0.9686438371080139
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9446254071661238,
+      "evals_to": {
+       "r90": {
+        "est": 474,
+        "lo": 432.0,
+        "hi": 544.0999999999999,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 508.1,
+        "hi": 619.9000000000001,
+        "note": "target unreachable (max recall 94.5%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 756,
+       "lo": 702.0,
+       "hi": 809.025
+      },
+      "recall": {
+       "est": 0.9771986970684039,
+       "lo": 0.9585956956780465,
+       "hi": 0.9933110367892977
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9771986970684039,
+      "evals_to": {
+       "r90": {
+        "est": 474,
+        "lo": 432.0,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 610,
+        "lo": 522.975,
+        "hi": 711.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 796,
+       "lo": 739.0,
+       "hi": 850.025
+      },
+      "recall": {
+       "est": 0.9739413680781759,
+       "lo": 0.9546998732974343,
+       "hi": 0.990446618137701
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9739413680781759,
+      "evals_to": {
+       "r90": {
+        "est": 474,
+        "lo": 432.0,
+        "hi": 548.0,
+        "note": null
+       },
+       "r95": {
+        "est": 610,
+        "lo": 522.825,
+        "hi": 718.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2760,
+       "lo": 2685.95,
+       "hi": 2834.05
+      },
+      "recall": {
+       "est": 0.9512635379061372,
+       "lo": 0.9336797975309595,
+       "hi": 0.9684777350495389
+      },
+      "precision": {
+       "est": 0.9261862917398945,
+       "lo": 0.9045952872714116,
+       "hi": 0.9477996844432407
+      },
+      "max_recall": 0.9512635379061372,
+      "evals_to": {
+       "r90": {
+        "est": 681,
+        "lo": 579.95,
+        "hi": 775.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1196,
+        "lo": 809.5,
+        "hi": 1220.25,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 884,
+       "lo": 833.0,
+       "hi": 941.025
+      },
+      "recall": {
+       "est": 0.924187725631769,
+       "lo": 0.9024720018431703,
+       "hi": 0.945115091835585
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.924187725631769,
+      "evals_to": {
+       "r90": {
+        "est": 814,
+        "lo": 754.55,
+        "hi": 882.0,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 843.95,
+        "hi": 920.25,
+        "note": "target unreachable (max recall 92.4%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1113,
+       "lo": 1060.975,
+       "hi": 1172.025
+      },
+      "recall": {
+       "est": 0.983754512635379,
+       "lo": 0.9728108390617249,
+       "hi": 0.992908427937749
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.983754512635379,
+      "evals_to": {
+       "r90": {
+        "est": 825,
+        "lo": 755.975,
+        "hi": 896.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1003,
+        "lo": 899.975,
+        "hi": 1074.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1070,
+       "lo": 1016.975,
+       "hi": 1128.025
+      },
+      "recall": {
+       "est": 0.98014440433213,
+       "lo": 0.9680822669796321,
+       "hi": 0.9905127831924558
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.98014440433213,
+      "evals_to": {
+       "r90": {
+        "est": 822,
+        "lo": 755.975,
+        "hi": 892.025,
+        "note": null
+       },
+       "r95": {
+        "est": 985,
+        "lo": 892.0,
+        "hi": 1051.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 101,
+       "lo": null,
+       "hi": null
+      },
+      "recall": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "precision": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "max_recall": null,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 32,
+       "lo": null,
+       "hi": null
+      },
+      "recall": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "precision": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "max_recall": null,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": null,
+       "hi": null
+      },
+      "recall": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "precision": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "max_recall": null,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": null,
+       "hi": null
+      },
+      "recall": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "precision": {
+       "est": null,
+       "lo": null,
+       "hi": null
+      },
+      "max_recall": null,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "no hits in pool"
+       }
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 989,
+       "lo": 936.95,
+       "hi": 1043.025
+      },
+      "recall": {
+       "est": 0.876984126984127,
+       "lo": 0.8600536620779449,
+       "hi": 0.8940674171102003
+      },
+      "precision": {
+       "est": 0.8706500328299409,
+       "lo": 0.852702649029874,
+       "hi": 0.8863560943548753
+      },
+      "max_recall": 0.876984126984127,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": 105.0,
+        "hi": 105.0,
+        "note": "target unreachable (max recall 87.7%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 87.7%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2249,
+       "lo": 2178.0,
+       "hi": 2323.0
+      },
+      "recall": {
+       "est": 0.9801587301587301,
+       "lo": 0.9729912218312495,
+       "hi": 0.9869139656799831
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9801587301587301,
+      "evals_to": {
+       "r90": {
+        "est": 1669,
+        "lo": 1587.0,
+        "hi": 1748.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1947,
+        "lo": 1866.0,
+        "hi": 2040.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2685,
+       "lo": 2616.975,
+       "hi": 2761.025
+      },
+      "recall": {
+       "est": 0.998015873015873,
+       "lo": 0.9958842060451256,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.998015873015873,
+      "evals_to": {
+       "r90": {
+        "est": 1669,
+        "lo": 1587.0,
+        "hi": 1748.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1947,
+        "lo": 1866.0,
+        "hi": 2040.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2507,
+       "lo": 2435.0,
+       "hi": 2585.0
+      },
+      "recall": {
+       "est": 0.9894179894179894,
+       "lo": 0.9842102664495339,
+       "hi": 0.9942173199226224
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9894179894179894,
+      "evals_to": {
+       "r90": {
+        "est": 1669,
+        "lo": 1587.0,
+        "hi": 1748.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1947,
+        "lo": 1866.0,
+        "hi": 2040.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 3873,
+       "lo": 3800.0,
+       "hi": 3938.025
+      },
+      "recall": {
+       "est": 0.995475113122172,
+       "lo": 0.9861111111111112,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 0.995475113122172,
+       "lo": 0.9847696312027349,
+       "hi": 1.0
+      },
+      "max_recall": 0.995475113122172,
+      "evals_to": {
+       "r90": {
+        "est": 524,
+        "lo": 431.0,
+        "hi": 613.0,
+        "note": null
+       },
+       "r95": {
+        "est": 659,
+        "lo": 553.975,
+        "hi": 874.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 397,
+       "lo": 356.0,
+       "hi": 433.0
+      },
+      "recall": {
+       "est": 0.8371040723981901,
+       "lo": 0.7819839055019606,
+       "hi": 0.8862714717677082
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.8371040723981901,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": 391.4,
+        "hi": 433.6,
+        "note": "target unreachable (max recall 83.7%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 83.7%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 486,
+       "lo": 441.0,
+       "hi": 524.025
+      },
+      "recall": {
+       "est": 0.9140271493212669,
+       "lo": 0.8760555555555556,
+       "hi": 0.9506186679953497
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9140271493212669,
+      "evals_to": {
+       "r90": {
+        "est": 476,
+        "lo": 424.0,
+        "hi": 512.2,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 455.45,
+        "hi": 510.1,
+        "note": "target unreachable (max recall 91.4%)"
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 516,
+       "lo": 472.975,
+       "hi": 557.0
+      },
+      "recall": {
+       "est": 0.9457013574660633,
+       "lo": 0.9135746757587913,
+       "hi": 0.9735740530558067
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9457013574660633,
+      "evals_to": {
+       "r90": {
+        "est": 490,
+        "lo": 427.0,
+        "hi": 530.15,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 468.4,
+        "hi": 556.0,
+        "note": "target unreachable (max recall 94.6%)"
+       }
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1745,
+       "lo": 1676.95,
+       "hi": 1821.0
+      },
+      "recall": {
+       "est": 0.8764278296988577,
+       "lo": 0.8530669504643963,
+       "hi": 0.8971123996810708
+      },
+      "precision": {
+       "est": 0.8258317025440313,
+       "lo": 0.8031181557497347,
+       "hi": 0.8480798539623209
+      },
+      "max_recall": 0.8764278296988577,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": 397.9,
+        "hi": 860.1,
+        "note": "target unreachable (max recall 87.6%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 87.6%)"
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 1545,
+       "lo": 1475.0,
+       "hi": 1610.025
+      },
+      "recall": {
+       "est": 0.9678089304257529,
+       "lo": 0.9563398205697894,
+       "hi": 0.9781984118117911
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9678089304257529,
+      "evals_to": {
+       "r90": {
+        "est": 1241,
+        "lo": 1181.0,
+        "hi": 1328.05,
+        "note": null
+       },
+       "r95": {
+        "est": 1475,
+        "lo": 1384.975,
+        "hi": 1554.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1840,
+       "lo": 1773.0,
+       "hi": 1914.0
+      },
+      "recall": {
+       "est": 0.9875389408099688,
+       "lo": 0.9802903144073843,
+       "hi": 0.993933265925177
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9875389408099688,
+      "evals_to": {
+       "r90": {
+        "est": 1241,
+        "lo": 1181.0,
+        "hi": 1328.05,
+        "note": null
+       },
+       "r95": {
+        "est": 1501,
+        "lo": 1389.925,
+        "hi": 1590.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1711,
+       "lo": 1645.0,
+       "hi": 1783.025
+      },
+      "recall": {
+       "est": 0.980269989615784,
+       "lo": 0.9709357078894622,
+       "hi": 0.988260640278921
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.980269989615784,
+      "evals_to": {
+       "r90": {
+        "est": 1241,
+        "lo": 1181.0,
+        "hi": 1328.05,
+        "note": null
+       },
+       "r95": {
+        "est": 1494,
+        "lo": 1387.975,
+        "hi": 1577.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 89,
+        "lo": 71.0,
+        "hi": 105.0,
+        "note": null
+       },
+       "r95": {
+        "est": 92,
+        "lo": 76.0,
+        "hi": 109.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 305,
+       "lo": 283.0,
+       "hi": 327.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 89,
+        "lo": 71.0,
+        "hi": 105.0,
+        "note": null
+       },
+       "r95": {
+        "est": 92,
+        "lo": 76.0,
+        "hi": 109.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 89,
+        "lo": 71.0,
+        "hi": 105.0,
+        "note": null
+       },
+       "r95": {
+        "est": 92,
+        "lo": 76.0,
+        "hi": 109.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 89,
+        "lo": 71.0,
+        "hi": 105.0,
+        "note": null
+       },
+       "r95": {
+        "est": 92,
+        "lo": 76.0,
+        "hi": 109.0,
+        "note": null
+       }
+      }
+     }
+    }
+   },
+   "pooled": {
+    "sigma_gate": {
+     "evaluations": {
+      "est": 24499,
+      "lo": 13972.675,
+      "hi": 34883.85
+     },
+     "recall": {
+      "est": 0.9311132876265099,
+      "lo": 0.8973018552538724,
+      "hi": 0.9734066133485424
+     },
+     "precision": {
+      "est": 0.926575698505523,
+      "lo": 0.8732323002438388,
+      "hi": 0.9843464512207533
+     },
+     "max_recall": 0.9311132876265099,
+     "evals_to": {
+      "r90": {
+       "est": 5412,
+       "lo": 3095.175,
+       "hi": 8360.924999999992,
+       "note": null
+      },
+      "r95": {
+       "est": null,
+       "lo": 4585.5,
+       "hi": 15314.099999999993,
+       "note": "target unreachable (max recall 93.1%)"
+      }
+     }
+    },
+    "interval_shipped_q": {
+     "evaluations": {
+      "est": 11389,
+      "lo": 5950.1,
+      "hi": 17475.05
+     },
+     "recall": {
+      "est": 0.9657198824681684,
+      "lo": 0.9357130273544093,
+      "hi": 0.9777991906652215
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9657198824681684,
+     "evals_to": {
+      "r90": {
+       "est": 7740,
+       "lo": 4150.8,
+       "hi": 11667.399999999998,
+       "note": null
+      },
+      "r95": {
+       "est": 9062,
+       "lo": 5296.25,
+       "hi": 13708.15,
+       "note": null
+      }
+     }
+    },
+    "interval_nested_lofo_q": {
+     "evaluations": {
+      "est": 13983,
+      "lo": 7647.925,
+      "hi": 21101.8
+     },
+     "recall": {
+      "est": 0.9898792033953641,
+      "lo": 0.9737845734216655,
+      "hi": 0.9960041231162282
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9898792033953641,
+     "evals_to": {
+      "r90": {
+       "est": 7740,
+       "lo": 4196.675,
+       "hi": 11667.399999999998,
+       "note": null
+      },
+      "r95": {
+       "est": 9262,
+       "lo": 5049.375,
+       "hi": 13795.05,
+       "note": null
+      }
+     }
+    },
+    "interval_distance_bin_q": {
+     "evaluations": {
+      "est": 13470,
+      "lo": 7515.675,
+      "hi": 20136.175
+     },
+     "recall": {
+      "est": 0.9864511916421809,
+      "lo": 0.9757223531297101,
+      "hi": 0.9921985912401763
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9864511916421809,
+     "evals_to": {
+      "r90": {
+       "est": 7740,
+       "lo": 4174.975,
+       "hi": 11667.399999999998,
+       "note": null
+      },
+      "r95": {
+       "est": 9203,
+       "lo": 4974.95,
+       "hi": 13743.675,
+       "note": null
+      }
+     }
+    }
+   }
+  },
+  "W3": {
+   "label": "Ef <= -2.0 eV/atom",
+   "per_fold": {
+    "0": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 5893,
+       "lo": 5829.0,
+       "hi": 5953.075
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 0.9994241842610365,
+       "lo": 0.9988356297302542,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 3743,
+        "lo": 3664.975,
+        "hi": 3823.0,
+        "note": null
+       },
+       "r95": {
+        "est": 4027,
+        "lo": 3946.925,
+        "hi": 4108.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 5701,
+       "lo": 5638.95,
+       "hi": 5769.05
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 4701,
+        "lo": 4635.0,
+        "hi": 4765.025,
+        "note": null
+       },
+       "r95": {
+        "est": 4987,
+        "lo": 4916.0,
+        "hi": 5055.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 5938,
+       "lo": 5879.0,
+       "hi": 5998.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 4701,
+        "lo": 4635.0,
+        "hi": 4765.025,
+        "note": null
+       },
+       "r95": {
+        "est": 4987,
+        "lo": 4916.0,
+        "hi": 5055.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 5881,
+       "lo": 5821.0,
+       "hi": 5941.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 4701,
+        "lo": 4635.0,
+        "hi": 4765.025,
+        "note": null
+       },
+       "r95": {
+        "est": 4987,
+        "lo": 4916.0,
+        "hi": 5055.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "1": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1834,
+       "lo": 1766.975,
+       "hi": 1906.05
+      },
+      "recall": {
+       "est": 0.9914529914529915,
+       "lo": 0.9851988797846742,
+       "hi": 0.9968187480902997
+      },
+      "precision": {
+       "est": 0.9893390191897654,
+       "lo": 0.9821791285785346,
+       "hi": 0.9956761411573037
+      },
+      "max_recall": 0.9914529914529915,
+      "evals_to": {
+       "r90": {
+        "est": 650,
+        "lo": 606.0,
+        "hi": 698.025,
+        "note": null
+       },
+       "r95": {
+        "est": 715,
+        "lo": 664.95,
+        "hi": 765.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 1025,
+       "lo": 971.0,
+       "hi": 1084.025
+      },
+      "recall": {
+       "est": 0.9903846153846154,
+       "lo": 0.984126142503661,
+       "hi": 0.9957854791645705
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9903846153846154,
+      "evals_to": {
+       "r90": {
+        "est": 857,
+        "lo": 809.0,
+        "hi": 908.0,
+        "note": null
+       },
+       "r95": {
+        "est": 924,
+        "lo": 870.0,
+        "hi": 976.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 1088,
+       "lo": 1030.975,
+       "hi": 1145.025
+      },
+      "recall": {
+       "est": 0.9957264957264957,
+       "lo": 0.9912661369222325,
+       "hi": 0.9989616053308515
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9957264957264957,
+      "evals_to": {
+       "r90": {
+        "est": 857,
+        "lo": 809.0,
+        "hi": 908.0,
+        "note": null
+       },
+       "r95": {
+        "est": 924,
+        "lo": 870.0,
+        "hi": 976.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 1088,
+       "lo": 1031.975,
+       "hi": 1146.0
+      },
+      "recall": {
+       "est": 0.9957264957264957,
+       "lo": 0.990842948340832,
+       "hi": 0.9989594172736732
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9957264957264957,
+      "evals_to": {
+       "r90": {
+        "est": 857,
+        "lo": 809.0,
+        "hi": 908.0,
+        "note": null
+       },
+       "r95": {
+        "est": 924,
+        "lo": 870.0,
+        "hi": 976.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "2": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 992,
+        "lo": 949.0,
+        "hi": 1035.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1072,
+        "lo": 1025.0,
+        "hi": 1118.025,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2254,
+       "lo": 2222.975,
+       "hi": 2284.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 992,
+        "lo": 949.0,
+        "hi": 1035.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1072,
+        "lo": 1025.0,
+        "hi": 1118.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2527,
+       "lo": 2527.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 992,
+        "lo": 949.0,
+        "hi": 1035.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1072,
+        "lo": 1025.0,
+        "hi": 1118.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2526,
+       "lo": 2523.0,
+       "hi": 2527.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 992,
+        "lo": 949.0,
+        "hi": 1035.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1072,
+        "lo": 1025.0,
+        "hi": 1118.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "3": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 4266,
+       "lo": 4176.95,
+       "hi": 4347.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 0.9904397705544933,
+       "lo": 0.9815157116451017,
+       "hi": 0.9980276134122288
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 504,
+        "lo": 464.0,
+        "hi": 546.0,
+        "note": null
+       },
+       "r95": {
+        "est": 560,
+        "lo": 514.975,
+        "hi": 622.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 772,
+       "lo": 719.0,
+       "hi": 822.025
+      },
+      "recall": {
+       "est": 0.9961389961389961,
+       "lo": 0.9899162689269255,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9961389961389961,
+      "evals_to": {
+       "r90": {
+        "est": 521,
+        "lo": 479.975,
+        "hi": 563.05,
+        "note": null
+       },
+       "r95": {
+        "est": 578,
+        "lo": 530.0,
+        "hi": 640.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 913,
+       "lo": 857.0,
+       "hi": 968.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 521,
+        "lo": 479.975,
+        "hi": 563.05,
+        "note": null
+       },
+       "r95": {
+        "est": 578,
+        "lo": 530.0,
+        "hi": 640.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 950,
+       "lo": 894.0,
+       "hi": 1005.025
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 521,
+        "lo": 479.975,
+        "hi": 563.05,
+        "note": null
+       },
+       "r95": {
+        "est": 578,
+        "lo": 530.0,
+        "hi": 640.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "4": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 2760,
+       "lo": 2685.95,
+       "hi": 2834.05
+      },
+      "recall": {
+       "est": 0.9948501872659176,
+       "lo": 0.9916277120956217,
+       "hi": 0.9976702192742447
+      },
+      "precision": {
+       "est": 0.9934548854604955,
+       "lo": 0.9897957999905298,
+       "hi": 0.9967125702637404
+      },
+      "max_recall": 0.9948501872659176,
+      "evals_to": {
+       "r90": {
+        "est": 1292,
+        "lo": 1235.975,
+        "hi": 1352.0,
+        "note": null
+       },
+       "r95": {
+        "est": 1428,
+        "lo": 1365.975,
+        "hi": 1492.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 2288,
+       "lo": 2215.975,
+       "hi": 2367.025
+      },
+      "recall": {
+       "est": 0.9911048689138576,
+       "lo": 0.9865614753869442,
+       "hi": 0.9948432457217137
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9911048689138576,
+      "evals_to": {
+       "r90": {
+        "est": 1943,
+        "lo": 1881.975,
+        "hi": 2011.025,
+        "note": null
+       },
+       "r95": {
+        "est": 2078,
+        "lo": 2012.0,
+        "hi": 2149.025,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 2416,
+       "lo": 2344.0,
+       "hi": 2491.05
+      },
+      "recall": {
+       "est": 0.9985955056179775,
+       "lo": 0.9967560296949881,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9985955056179775,
+      "evals_to": {
+       "r90": {
+        "est": 1943,
+        "lo": 1881.975,
+        "hi": 2011.025,
+        "note": null
+       },
+       "r95": {
+        "est": 2078,
+        "lo": 2012.0,
+        "hi": 2149.025,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 2396,
+       "lo": 2323.975,
+       "hi": 2470.0
+      },
+      "recall": {
+       "est": 0.9985955056179775,
+       "lo": 0.9967027402405235,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9985955056179775,
+      "evals_to": {
+       "r90": {
+        "est": 1943,
+        "lo": 1881.975,
+        "hi": 2011.025,
+        "note": null
+       },
+       "r95": {
+        "est": 2078,
+        "lo": 2012.0,
+        "hi": 2149.025,
+        "note": null
+       }
+      }
+     }
+    },
+    "5": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 10.0,
+        "note": null
+       },
+       "r95": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 11.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 32,
+       "lo": 23.0,
+       "hi": 41.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 10.0,
+        "note": null
+       },
+       "r95": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 11.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 10.0,
+        "note": null
+       },
+       "r95": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 11.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 101,
+       "lo": 101.0,
+       "hi": 101.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 10.0,
+        "note": null
+       },
+       "r95": {
+        "est": 6,
+        "lo": 2.0,
+        "hi": 11.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "6": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 989,
+       "lo": 936.95,
+       "hi": 1043.025
+      },
+      "recall": {
+       "est": 0.9754738015607581,
+       "lo": 0.9703482661147848,
+       "hi": 0.980140222511777
+      },
+      "precision": {
+       "est": 0.9900990099009901,
+       "lo": 0.9866739437811827,
+       "hi": 0.9932051271783059
+      },
+      "max_recall": 0.9754738015607581,
+      "evals_to": {
+       "r90": {
+        "est": 0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "note": null
+       },
+       "r95": {
+        "est": 126,
+        "lo": 95.0,
+        "hi": 160.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 3765,
+       "lo": 3703.0,
+       "hi": 3829.05
+      },
+      "recall": {
+       "est": 0.9949832775919732,
+       "lo": 0.992600443623329,
+       "hi": 0.9972238030912657
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9949832775919732,
+      "evals_to": {
+       "r90": {
+        "est": 3234,
+        "lo": 3176.0,
+        "hi": 3292.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3431,
+        "lo": 3368.0,
+        "hi": 3492.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 3935,
+       "lo": 3872.0,
+       "hi": 4000.0
+      },
+      "recall": {
+       "est": 0.9994425863991081,
+       "lo": 0.9985997730667372,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9994425863991081,
+      "evals_to": {
+       "r90": {
+        "est": 3234,
+        "lo": 3176.0,
+        "hi": 3292.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3431,
+        "lo": 3368.0,
+        "hi": 3492.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 3861,
+       "lo": 3796.0,
+       "hi": 3927.0
+      },
+      "recall": {
+       "est": 0.9977703455964325,
+       "lo": 0.9963490056692713,
+       "hi": 0.9991648281144004
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9977703455964325,
+      "evals_to": {
+       "r90": {
+        "est": 3234,
+        "lo": 3176.0,
+        "hi": 3292.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3431,
+        "lo": 3368.0,
+        "hi": 3492.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "7": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 3873,
+       "lo": 3800.0,
+       "hi": 3938.025
+      },
+      "recall": {
+       "est": 0.9968652037617555,
+       "lo": 0.9903217976824303,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9968652037617555,
+      "evals_to": {
+       "r90": {
+        "est": 449,
+        "lo": 396.0,
+        "hi": 534.0,
+        "note": null
+       },
+       "r95": {
+        "est": 603,
+        "lo": 512.95,
+        "hi": 739.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 414,
+       "lo": 374.0,
+       "hi": 452.0
+      },
+      "recall": {
+       "est": 0.8871473354231975,
+       "lo": 0.8501587947882736,
+       "hi": 0.923094512195122
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.8871473354231975,
+      "evals_to": {
+       "r90": {
+        "est": null,
+        "lo": 375.0,
+        "hi": 448.79999999999995,
+        "note": "target unreachable (max recall 88.7%)"
+       },
+       "r95": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "note": "target unreachable (max recall 88.7%)"
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 498,
+       "lo": 453.0,
+       "hi": 536.025
+      },
+      "recall": {
+       "est": 0.9404388714733543,
+       "lo": 0.9128890010528944,
+       "hi": 0.9663638460355697
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9404388714733543,
+      "evals_to": {
+       "r90": {
+        "est": 447,
+        "lo": 396.9,
+        "hi": 501.1,
+        "note": null
+       },
+       "r95": {
+        "est": null,
+        "lo": 448.875,
+        "hi": 531.125,
+        "note": "target unreachable (max recall 94.0%)"
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 527,
+       "lo": 484.0,
+       "hi": 567.025
+      },
+      "recall": {
+       "est": 0.9623824451410659,
+       "lo": 0.9401373239436619,
+       "hi": 0.9818222768222769
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9623824451410659,
+      "evals_to": {
+       "r90": {
+        "est": 447,
+        "lo": 396.975,
+        "hi": 502.025,
+        "note": null
+       },
+       "r95": {
+        "est": 520,
+        "lo": 467.0,
+        "hi": 559.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "8": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 1745,
+       "lo": 1676.95,
+       "hi": 1821.0
+      },
+      "recall": {
+       "est": 0.9849864632045287,
+       "lo": 0.981114746531875,
+       "hi": 0.9883440683764874
+      },
+      "precision": {
+       "est": 0.9945328031809145,
+       "lo": 0.9921371809008513,
+       "hi": 0.9968143646043391
+      },
+      "max_recall": 0.9849864632045287,
+      "evals_to": {
+       "r90": {
+        "est": 609,
+        "lo": 555.0,
+        "hi": 667.025,
+        "note": null
+       },
+       "r95": {
+        "est": 812,
+        "lo": 757.0,
+        "hi": 872.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 4189,
+       "lo": 4117.975,
+       "hi": 4263.025
+      },
+      "recall": {
+       "est": 0.9965542702436623,
+       "lo": 0.9947528684907326,
+       "hi": 0.9982643516189652
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9965542702436623,
+      "evals_to": {
+       "r90": {
+        "est": 3661,
+        "lo": 3591.95,
+        "hi": 3727.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3882,
+        "lo": 3811.975,
+        "hi": 3957.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 4279,
+       "lo": 4205.975,
+       "hi": 4354.025
+      },
+      "recall": {
+       "est": 0.9985232586758552,
+       "lo": 0.9972469727237283,
+       "hi": 0.9995137398866087
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.9985232586758552,
+      "evals_to": {
+       "r90": {
+        "est": 3661,
+        "lo": 3591.95,
+        "hi": 3727.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3882,
+        "lo": 3811.975,
+        "hi": 3957.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 4242,
+       "lo": 4167.975,
+       "hi": 4317.0
+      },
+      "recall": {
+       "est": 0.997784888013783,
+       "lo": 0.9960532563659776,
+       "hi": 0.9990363469181835
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 0.997784888013783,
+      "evals_to": {
+       "r90": {
+        "est": 3661,
+        "lo": 3591.95,
+        "hi": 3727.025,
+        "note": null
+       },
+       "r95": {
+        "est": 3882,
+        "lo": 3811.975,
+        "hi": 3957.0,
+        "note": null
+       }
+      }
+     }
+    },
+    "9": {
+     "sigma_gate": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 105,
+        "lo": 90.0,
+        "hi": 124.0,
+        "note": null
+       },
+       "r95": {
+        "est": 115,
+        "lo": 98.0,
+        "hi": 138.0,
+        "note": null
+       }
+      }
+     },
+     "interval_shipped_q": {
+      "evaluations": {
+       "est": 305,
+       "lo": 283.0,
+       "hi": 327.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 105,
+        "lo": 90.0,
+        "hi": 124.0,
+        "note": null
+       },
+       "r95": {
+        "est": 115,
+        "lo": 98.0,
+        "hi": 138.0,
+        "note": null
+       }
+      }
+     },
+     "interval_nested_lofo_q": {
+      "evaluations": {
+       "est": 511,
+       "lo": 511.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 105,
+        "lo": 90.0,
+        "hi": 124.0,
+        "note": null
+       },
+       "r95": {
+        "est": 115,
+        "lo": 98.0,
+        "hi": 138.0,
+        "note": null
+       }
+      }
+     },
+     "interval_distance_bin_q": {
+      "evaluations": {
+       "est": 510,
+       "lo": 508.0,
+       "hi": 511.0
+      },
+      "recall": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "precision": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "max_recall": 1.0,
+      "evals_to": {
+       "r90": {
+        "est": 105,
+        "lo": 90.0,
+        "hi": 124.0,
+        "note": null
+       },
+       "r95": {
+        "est": 115,
+        "lo": 98.0,
+        "hi": 138.0,
+        "note": null
+       }
+      }
+     }
+    }
+   },
+   "pooled": {
+    "sigma_gate": {
+     "evaluations": {
+      "est": 24499,
+      "lo": 13972.675,
+      "hi": 34883.85
+     },
+     "recall": {
+      "est": 0.9905907243471967,
+      "lo": 0.9823376339731147,
+      "hi": 0.9987647618998803
+     },
+     "precision": {
+      "est": 0.9950226497399475,
+      "lo": 0.991553865059739,
+      "hi": 0.9978754228508943
+     },
+     "max_recall": 0.9905907243471967,
+     "evals_to": {
+      "r90": {
+       "est": 8072,
+       "lo": 2825.95,
+       "hi": 14960.275,
+       "note": null
+      },
+      "r95": {
+       "est": 9167,
+       "lo": 3603.2,
+       "hi": 16476.124999999996,
+       "note": null
+      }
+     }
+    },
+    "interval_shipped_q": {
+     "evaluations": {
+      "est": 20745,
+      "lo": 10092.675000000001,
+      "hi": 32480.34999999999
+     },
+     "recall": {
+      "est": 0.9945437336451199,
+      "lo": 0.9850363856882959,
+      "hi": 0.9980045966865274
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9945437336451199,
+     "evals_to": {
+      "r90": {
+       "est": 16288,
+       "lo": 7325.325,
+       "hi": 26100.02499999999,
+       "note": null
+      },
+      "r95": {
+       "est": 17414,
+       "lo": 8005.025000000001,
+       "hi": 27748.324999999986,
+       "note": null
+      }
+     }
+    },
+    "interval_nested_lofo_q": {
+     "evaluations": {
+      "est": 22206,
+      "lo": 11161.225,
+      "hi": 34253.29999999999
+     },
+     "recall": {
+      "est": 0.9981070096319804,
+      "lo": 0.9937126790372116,
+      "hi": 0.9996039925068059
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.9981070096319804,
+     "evals_to": {
+      "r90": {
+       "est": 16288,
+       "lo": 7325.325,
+       "hi": 26100.02499999999,
+       "note": null
+      },
+      "r95": {
+       "est": 17414,
+       "lo": 8005.025000000001,
+       "hi": 27748.324999999986,
+       "note": null
+      }
+     }
+    },
+    "interval_distance_bin_q": {
+     "evaluations": {
+      "est": 22082,
+      "lo": 11151.5,
+      "hi": 33886.99999999999
+     },
+     "recall": {
+      "est": 0.997995657257391,
+      "lo": 0.9950734077823256,
+      "hi": 0.9994256277716381
+     },
+     "precision": {
+      "est": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+     },
+     "max_recall": 0.997995657257391,
+     "evals_to": {
+      "r90": {
+       "est": 16288,
+       "lo": 7325.325,
+       "hi": 26100.02499999999,
+       "note": null
+      },
+      "r95": {
+       "est": 17414,
+       "lo": 8005.025000000001,
+       "hi": 27748.324999999986,
+       "note": null
+      }
+     }
+    }
+   }
+  }
+ }
+}

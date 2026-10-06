@@ -42,6 +42,18 @@ def basic_bootstrap(vals, nboot=2000, alpha=0.05, seed=42):
     return lo, hi
 
 
+def selective_mae(y, mu, sigma, fracs):
+    """MAE on the fraction f of points with the smallest sigma (sigma-ranked)."""
+    n = len(y)
+    order = np.argsort(sigma, kind="stable")
+    out = {}
+    for f in fracs:
+        k = max(1, int(np.ceil(f * n)))
+        idx = order[:k]
+        out[f] = float(np.mean(np.abs(y[idx] - mu[idx])))
+    return out
+
+
 def main() -> None:
     loco = pathlib.Path("materials-screening-ai/research/loco_cross_conformal")
     cc = load_json(loco / "cross_conformal_summary.json")
@@ -179,6 +191,77 @@ def main() -> None:
     # Headline config mean/std for A7 (single seed 42 -> report as single-run)
     a7_headline = [a for a in abl if a[0] == "A7"][0]
 
+    # ---- Per-fold predictive quality from the committed score NPZs -------- #
+    # NLL (Gaussian), ECE (15-bin normalized-uncertainty, repo definition),
+    # Spearman(sigma, |err|), and the sigma-ranked selective-prediction curve.
+    # All four are computable from fold*_scores.npz (target, mu, sigma): no
+    # array is missing.
+    import sys
+    sys.path.insert(0, str(ROOT / "crystal_gnn"))
+    from crystal_gnn.evaluation.metrics import (compute_ece,
+                                                compute_spearman_uq_error)
+
+    sel_fracs = [round(0.1 * i, 1) for i in range(1, 11)]
+    quality_rows = []   # (fold, n, nll, ece, spearman)
+    selective_rows = []  # (label, {frac: mae})
+    pool_y, pool_mu, pool_sg = [], [], []
+    for npz in sorted(loco.glob("fold*_scores.npz")):
+        fc = int(npz.stem.replace("fold", "").replace("_scores", ""))
+        z = np.load(npz)
+        y, mu, sg = z["target"], z["mu"], z["sigma"]
+        err = y - mu
+        nll = float(np.mean(0.5 * np.log(2 * np.pi * sg ** 2)
+                            + err ** 2 / (2 * sg ** 2)))
+        ece = float(compute_ece(y, mu, sg)["ece"])
+        sp = float(compute_spearman_uq_error(sg, np.abs(err))["spearman_rho"])
+        quality_rows.append((fc, len(y), nll, ece, sp))
+        selective_rows.append((str(fc), selective_mae(y, mu, sg, sel_fracs)))
+        pool_y.append(y); pool_mu.append(mu); pool_sg.append(sg)
+    py = np.concatenate(pool_y); pmu = np.concatenate(pool_mu)
+    psg = np.concatenate(pool_sg)
+    perr = py - pmu
+    quality_rows.append(("pooled", len(py),
+                         float(np.mean(0.5 * np.log(2 * np.pi * psg ** 2)
+                                       + perr ** 2 / (2 * psg ** 2))),
+                         float(compute_ece(py, pmu, psg)["ece"]),
+                         float(compute_spearman_uq_error(
+                             psg, np.abs(perr))["spearman_rho"])))
+    selective_rows.append(("pooled",
+                           selective_mae(py, pmu, psg, sel_fracs)))
+
+    # ---- Retrospective screening simulation (research/benchmarks/
+    #      screening_simulation.json, produced by scripts/
+    #      screening_simulation.py) ---------------------------------------- #
+    sim_path = BENCH_DIR / "screening_simulation.json"
+    sim = load_json(sim_path) if sim_path.exists() else None
+
+    def _cell(d):
+        if d is None or d.get("est") is None:
+            return "n/a"
+        est, lo, hi = d["est"], d.get("lo"), d.get("hi")
+        if lo is None or hi is None:
+            return f"{est:.0f} [CI n/a]"
+        return f"{est:.0f} [{lo:.0f}, {hi:.0f}]"
+
+    def _delta_cell(d):
+        if d is None or d.get("est") is None:
+            return "n/a"
+        est, lo, hi = d["est"], d.get("lo"), d.get("hi")
+        if lo is None or hi is None:
+            return f"{est:+.0f} [CI n/a]"
+        return f"{est:+.0f} [{lo:+.0f}, {hi:+.0f}] {d['verdict']}"
+
+    def _hb_cell(e, fmt=".0f"):
+        if e is None:
+            return "n/a"
+        if e.get("est") is None:
+            return e.get("note") or "n/a"
+        lo, hi = e.get("lo"), e.get("hi")
+        base = format(e["est"], fmt)
+        if lo is None or hi is None:
+            return base
+        return f"{base} [{format(lo, fmt)}, {format(hi, fmt)}]"
+
     lines: list[str] = []
     w = lines.append
 
@@ -238,10 +321,12 @@ def main() -> None:
     w("\n")
 
     w("## 3. UQ table (all folds)\n")
-    w("Metrics below use the committed LOCO per-fold scores. Fold-level raw DER calibration and\n")
-    w("Spearman(sigma, |err|) are taken from the A7 evaluation.json on fold 0 only (the only fold\n")
-    w("with a committed evaluation.json for the headline config). Per-fold MC-dropout is not\n")
-    w("committed; nested LOFO q and distance-q are computed from the committed score NPZs.\n\n")
+    w("Metrics below use the committed LOCO per-fold scores. Per-fold NLL, ECE, and\n")
+    w("Spearman(sigma, |err|) computed directly from the committed score NPZs are in\n")
+    w("section 7.1 (technical effect); the headline block below remains the A7\n")
+    w("fold-0 evaluation.json view (the only fold with a committed evaluation.json for\n")
+    w("the headline config). Per-fold MC-dropout is not committed; nested LOFO q and\n")
+    w("distance-q are computed from the committed score NPZs.\n\n")
     w("### Headline UQ (A7, fold 0 evaluation.json)\n")
     w(f"- Raw DER 95% coverage: {a7_cov:.4f}\n")
     w(f"- ECE: {a7_ece:.4f}\n")
@@ -258,8 +343,8 @@ def main() -> None:
     w(f"| shift-aware own-fold q = 1.8143 | {diag['coverage']['pooled_coverage_at_shift_aware_q']:.4f} | {diag['coverage']['macro_coverage_at_shift_aware_q']:.4f} | {diag['q_variants']['shift_aware_q_not_nested']['median_half_width_eV']:.4f} | NON-NESTED ORACLE, not a result |\n\n")
 
     w("### Selective prediction curve (MAE vs fraction retained)\n")
-    w("Not committed for all folds. The selective curve is not reported here; it would require\n")
-    w("per-fold score-sorted predictions which are not present in this commit's artifacts.\n\n")
+    w("Reported per fold and pooled in section 7.2 (technical effect), computed from\n")
+    w("the committed fold*_scores.npz arrays (sigma-ranked retention).\n\n")
 
     w("## 4. Shift table (per fold)\n")
     w("Flag fold 7: highest MAE, lowest shipped coverage, worst nested coverage.\n\n")
@@ -294,13 +379,133 @@ def main() -> None:
     w("Only lambda=0.001 has a trained run in this commit (history.csv present, no evaluation.json).\n")
     w("The sweep as specified was NOT fully run; do not claim results for the other lambdas.\n\n")
 
-    w("## 7. Claims supported / not supported\n\n")
+    w("## 7. Technical effect\n")
+    w("This section contains only the numbers computed for it: (7.1) per-fold NLL /\n")
+    w("ECE / Spearman(sigma, abs(err)), (7.2) the sigma-ranked selective-prediction\n")
+    w("curve, (7.3) the retrospective screening simulation. All are computed from\n")
+    w("committed artifacts by `scripts/compile_benchmark_results.py` (7.3 from\n")
+    w("`scripts/screening_simulation.py` output); nothing is hand-typed.\n\n")
+
+    w("### 7.1 Per-fold NLL / ECE / Spearman(sigma, abs(err))\n")
+    w("All four metrics requested for this section are computable from the committed\n")
+    w("fold*_scores.npz arrays (target, mu, sigma): NO array is missing. Definitions:\n")
+    w("NLL = Gaussian negative log-likelihood mean per point (eV/atom); ECE = 15-bin\n")
+    w("normalized-uncertainty ECE (`crystal_gnn/evaluation/metrics.py`); Spearman =\n")
+    w("rank correlation of (sigma, abs(y - mu)).\n\n")
+    w("| fold | n | NLL | ECE | Spearman(sigma, abs(err)) |\n")
+    w("|:-----|--:|----:|----:|:-------------------------:|\n")
+    for fc, n, nll, ece, sp in quality_rows:
+        w(f"| {fc} | {n} | {nll:.4f} | {ece:.4f} | {sp:.4f} |\n")
+    w("\n")
+
+    w("### 7.2 Selective-prediction curve (MAE vs fraction retained, sigma-ranked)\n")
+    w("Retained = ceil(fraction * n) points with the smallest sigma in the pool.\n")
+    w("fraction = 1.00 reproduces the full-pool MAE in section 1.\n\n")
+    w("| pool | " + " | ".join(f"{f:.1f}" for f in sel_fracs) + " |\n")
+    w("|:-----|" + "|".join("------:" for _ in sel_fracs) + "|\n")
+    for label, curve in selective_rows:
+        w(f"| {label} | " + " | ".join(f"{curve[f]:.4f}" for f in sel_fracs) + " |\n")
+    w("\n")
+
+    w("### 7.3 Retrospective formation-energy screening simulation\n\n")
+    if sim is None:
+        w("screening_simulation.json not found; rerun `python "
+          "scripts/screening_simulation.py`.\n\n")
+    else:
+        sm = sim["meta"]
+        w(f"> {sm['label']}\n\n")
+        w("Windows (fixed a priori): " + "; ".join(
+            f"{x['id']} = {x['label']}" for x in sm["windows"]) + ".\n")
+        w("Strategies: `random` = uniform random order (point estimate = mean over R\n")
+        w("random orders); `point` = pure point-prediction proximity ranking over all\n")
+        w("points (no gate); gates = promoted points first, then non-promoted, BOTH\n")
+        w("ordered by point-prediction proximity: `sigma-gate` = Tier-2 sigma gate at\n")
+        w(f"the 50% default (sigma >= {sm['sigma_gate_eV']} eV); `int-*` = interval-overlap\n")
+        w(f"gate (yhat +/- q*sigma intersects the window) with shipped q = "
+          f"{sm['q_shipped']} (`int-shipped`),\n")
+        w("nested LOFO q fitted on the other 9 folds (`int-nested`), and nested\n")
+        w("distance-conditional bin q (`int-dist`). Counts = expensive evaluations\n")
+        w("needed to reach the recall target. CIs = 95% percentile bootstrap, "
+          f"B = {sm['bootstrap']['B']},\n")
+        w("seed 42 family; per-fold = resample points within fold, pooled = cluster\n")
+        w("bootstrap resampling the 10 folds with replacement.\n\n")
+
+        hc = sim["hit_counts"]
+        w("True hits per window in the held-out labels:\n\n")
+        w("| window | " + " | ".join(f"fold {i}" for i in range(10)) + " | pooled |\n")
+        w("|:-------|" + "|".join("----:" for _ in range(10)) + "|-------:|\n")
+        for wid, h in hc.items():
+            cells = [str(h["per_fold"][str(i)]) for i in range(10)]
+            lab = h["label"].replace("|", "\\|")
+            w(f"| {wid}: {lab} | " + " | ".join(cells) +
+              f" | {h['pooled']} |\n")
+        w("\n")
+
+        strat_cols = [("random", "random"), ("point", "point"),
+                      ("sigma_gate", "sigma-gate"),
+                      ("interval_shipped_q", "int-shipped"),
+                      ("interval_nested_lofo_q", "int-nested"),
+                      ("interval_distance_bin_q", "int-dist")]
+        gate_cols = [(g, lbl) for g, lbl in strat_cols if g in
+                     ("sigma_gate", "interval_shipped_q",
+                      "interval_nested_lofo_q", "interval_distance_bin_q")]
+        pools = ([(str(i), f"fold {i}") for i in range(10)]
+                 + [("pooled", "pooled")])
+
+        for wid, blk in sim["primary"].items():
+            w(f"#### {wid}: {blk['label']}\n\n")
+            for tag, tgt in (("r90", "90%"), ("r95", "95%")):
+                w(f"Expensive-evaluation count to {tgt} recall of true hits "
+                  f"(est [95% CI]):\n\n")
+                w("| pool | " + " | ".join(lbl for _, lbl in strat_cols) + " |\n")
+                w("|:-----|" + "|".join("--------------:" for _ in strat_cols) + "|\n")
+                for key, plabel in pools:
+                    src = blk["per_fold"][key] if key != "pooled" else blk["pooled"]
+                    cells = [_cell(src[g][tag]) for g, _ in strat_cols]
+                    w(f"| {plabel} | " + " | ".join(cells) + " |\n")
+                w("\n")
+                w(f"Gate minus pure point-proximity at {tgt} recall "
+                  "(negative = gate beats proximity):\n\n")
+                w("| pool | " + " | ".join(lbl for _, lbl in gate_cols) + " |\n")
+                w("|:-----|" + "|".join("--------------------------:" for _ in gate_cols) + "|\n")
+                for key, plabel in pools:
+                    src = (blk["per_fold_delta"][key] if key != "pooled"
+                           else blk["pooled_delta"])
+                    cells = [_delta_cell(src[g][tag]) for g, _ in gate_cols]
+                    w(f"| {plabel} | " + " | ".join(cells) + " |\n")
+                w("\n")
+
+            hb = sim["hard_block"][wid]
+            w(f"Hard-block operating point ({wid}): promoted points are evaluated;\n")
+            w("non-promoted points are accepted without evaluation iff yhat is inside\n")
+            w("the window. Precision = true hits / declared positives (evaluated\n")
+            w("promoted hits + accepted points). evals@90/95 = evaluations inside the\n")
+            w("promoted set to hit the recall target, or the unreachable note.\n\n")
+            w("| pool | gate | evaluations | recall | precision | evals@90 | evals@95 |\n")
+            w("|:-----|:-----|------------:|-------:|----------:|---------:|---------:|\n")
+            for key, plabel in pools:
+                src = hb["per_fold"][key] if key != "pooled" else hb["pooled"]
+                for g, lbl in gate_cols:
+                    e = src[g]
+                    ev = _hb_cell(e["evaluations"])
+                    rc = _hb_cell(e["recall"], ".3f")
+                    pr = _hb_cell(e["precision"], ".3f")
+                    e90 = _hb_cell(e["evals_to"]["r90"])
+                    e95 = _hb_cell(e["evals_to"]["r95"])
+                    w(f"| {plabel} | {lbl} | {ev} | {rc} | {pr} | {e90} | {e95} |\n")
+            w("\n")
+
+    w("## 8. Claims supported / not supported\n\n")
     w("### Supported by this commit's artifacts\n\n")
     w("- 10-fold LOCO nested leave-one-cluster-out, 89.6% pooled / 92.2% macro coverage at per-fold nested q; worst fold 7 (75.1%).\n")
     w("- At shipped q = 1.0254: 71.2% pooled / 78.4% macro coverage; fold 7 = 55.5%.\n")
     w("- Distance-bin nested q improves min and Q1 over global nested LOFO q while keeping median half-width within 3%; shipped as optional shift-aware mode.\n")
     w("- External Pb-halide set (n=235, 92.8% at shipped q) coverage is driven by 2.51x sigma inflation, not calibration transfer; LOCO's own Pb-halide subset (n=122) covers 60.7%.\n")
     w("- Ensemble gate: 177 pairs, 98.3% high-confidence agreement.\n")
+    w("- Per-fold NLL / ECE / Spearman(sigma, abs(err)) and the sigma-ranked selective-\n")
+    w("  prediction curve, computed from the committed fold*_scores.npz: section 7.1-7.2.\n")
+    w("- Retrospective formation-energy screening simulation (LOCO held-out labels,\n")
+    w("  not a DFT result): section 7.3.\n")
     w("- A7 headline config: fold 0 raw DER 95% coverage 0.9383, ECE 0.0921, Spearman 0.1925; per-fold nested LOFO q 1.6178–1.8165.\n\n")
 
     w("### Not supported / not done (with reason)\n\n")
@@ -308,12 +513,11 @@ def main() -> None:
     w("- A7 headline mean±std over 3 seeds: only seed 42 is committed; not available.\n")
     w("- A5 ablation evaluation: A5 history.csv exists but no evaluation.json; not evaluated.\n")
     w("- Per-fold MC-dropout UQ table: not committed; not reported.\n")
-    w("- Selective prediction curve (MAE vs fraction retained): not committed; not reported.\n")
     w("- Full DER lambda sweep: only lambda=0.001 trained; sweep not completed; no results claimed for other lambdas.\n")
     w("- Per-tier latency/throughput numeric artifacts: not committed in this round.\n")
     w("- Full benchmark retrains of baselines within budget: not completed.\n\n")
 
-    w("## 8. Reproducibility line\n\n")
+    w("## 9. Reproducibility line\n\n")
     import subprocess
     try:
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
@@ -329,7 +533,7 @@ def main() -> None:
     w(f"- Seeds: ablation headline config seed 42 (single seed); LOCO folds share an identical wall-clock budget; distance-q SOAP sketch seed 42.\n")
     w(f"- Splits hash: production soap_loco split used for LOCO folds; split artifacts under materials-screening-ai/research/loco_cross_conformal/manifest.jsonl and NPZs.\n\n")
 
-    w("## 9. Verification\n\n")
+    w("## 10. Verification\n\n")
     w("Run from repository root:\n\n")
     w("```bash\n")
     w("python -m pytest materials-screening-ai/backend/tests -q\n")
@@ -345,7 +549,11 @@ def main() -> None:
     r("# Benchmarks\n\n")
     r("Committed benchmark artifacts for the materials-screening-ai / crystal_gnn benchmarking round.\n\n")
     r("- `BENCHMARK_RESULTS.md` — compiled report; all numbers from committed artifacts.\n")
-    r("- Do not edit by hand; rerun `scripts/compile_benchmark_results.py` after regenerating artifacts.\n\n")
+    r("- `screening_simulation.json` — retrospective screening simulation output\n")
+    r("  (formation-energy windows; not a DFT result), written by\n")
+    r("  `scripts/screening_simulation.py`.\n")
+    r("- Do not edit by hand; rerun `scripts/screening_simulation.py` then\n")
+    r("  `scripts/compile_benchmark_results.py` after regenerating artifacts.\n\n")
     r("## Verification\n\n")
     r("- Full pytest suite and frontend typecheck before tagging.\n")
     r("- Tag: v1.2.0 (created without force, on top of the current HEAD).\n\n")

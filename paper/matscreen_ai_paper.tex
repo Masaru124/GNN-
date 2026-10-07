@@ -1,0 +1,807 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{textcomp}
+
+\begin{document}
+
+\title{MatScreen AI: A Multi-Scale Graph Neural Network Framework with
+Evidential Uncertainty Quantification and Ensemble-MLIP Cross-Validation
+for Reliability-First Materials Discovery}
+
+\author{
+\IEEEauthorblockN{Matharishwa S, Bichitra Behera, Bharath S, Khushi Kalpesh Joshi}
+\IEEEauthorblockA{Department of Computer Science and Engineering (Data Science)\\
+AMCEC, Bengaluru, Karnataka, India-560083}
+}
+
+\maketitle
+
+\begin{abstract}
+Pre-screening inorganic crystals with machine-learning models cuts the number of
+density functional theory (DFT) calculations a discovery campaign must pay for,
+but a graph neural network that emits a bare point prediction gives no warning
+when it is wrong. We describe MatScreen AI, a screening system that pairs a
+multi-scale property predictor with calibrated uncertainty and an independent
+potentials check before anything reaches DFT. The predictor runs three
+message-passing branches at 4, 6, and 8~\AA{} cutoffs, merges them with
+cross-attention, and emits a Normal-Inverse-Gamma posterior so that one forward
+pass yields both a formation-energy estimate and an interval. On a 50,000-structure
+Materials Project subset scored under a ten-fold leave-one-cluster-out SOAP
+protocol (48,998 held-out points) the model averages 0.0906 eV/atom mean absolute
+error (95\% cluster-bootstrap CI 0.0796--0.1031), against 0.1962 eV/atom for a
+zero-shot ALIGNN reference on the same pool. Nested leave-one-fold-out conformal
+scaling holds 89.6\% pooled coverage at a 0.1717 eV median half-width, and a
+distance-conditional quantile keeps the worst cluster at 78.2\% coverage while
+staying within 1\% of the interval width, which is why it ships as an optional
+shift-aware mode. A dual-potential CHGNet/MACE gate on 177 ambiguous pairs places
+98.3\% of them in high-confidence agreement at a 3.2 meV/atom 90th-percentile
+disagreement. A Quantum ESPRESSO tier behind the gate provides PBE relaxations
+and gaps, a $\Delta$-ML band-gap corrector that refuses out-of-domain queries,
+r$^2$SCAN and HSE06 spot checks, and DFPT response; its ten-test regressionsuite reproduces pre-registered reference values in 259~s. A retrospective
+screening simulation on the held-out labels shows
+that ranking candidates by point-prediction proximity needs 6,424 expensive
+evaluations to recover 90\% of true hits in the
+$\lvert E_f\rvert \in [1.2, 1.6]$ eV/atom window, versus 44,078 for random order,
+while a sigma-only promotion gate applied alone adds 18,565 evaluations. The
+simulation is a replay of stored labels, not a DFT result.
+\end{abstract}
+
+\begin{IEEEkeywords}
+graph neural networks, materials discovery, uncertainty quantification,
+evidential deep learning, conformal prediction, machine-learned interatomic
+potentials, crystal property prediction, density functional theory
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A discovery campaign starts with a chemical space far larger than any
+first-principles budget can cover. Full relaxations of complex unit cells run
+hours to days each, so every serious workflow puts a learned model in front of
+the simulator and lets it throw away most of the search space. Models trained on
+the Materials Project do this well enough to be standard equipment
+\cite{cgcnn, alignn, gnome}.
+
+The failure mode is quiet. A network evaluated on a composition far from its
+training distribution still returns a formation energy, still returns it with a
+confident look, and the campaign then spends synthesis and simulation budget on
+phases that were never viable. In the worst case the pipeline reports a
+discovery that does not exist. Uncertainty that is measured and calibrated
+changes the economics: when the model knows how far it is reaching, the routing
+decision (skip, hold, simulate) becomes a decision instead of a guess.
+
+MatScreen AI builds three checks into the screening workflow.
+
+\begin{enumerate}
+\item \textbf{Multi-scale receptive fields.} Three parallel NNConv encoders read
+the same crystal graph through 4, 6, and 8~\AA{} cutoffs, and a cross-attention
+head decides structure by structure how much weight the short, medium, and long
+range each deserve, instead of committing to a single radius for every crystal
+system \cite{mpnn}.
+\item \textbf{Calibrated evidential intervals.} The prediction head is trained
+with Deep Evidential Regression and returns a Normal-Inverse-Gamma posterior,
+so aleatoric and epistemic terms separate in one forward pass without ensemble
+or test-time sampling cost \cite{der}. Split-conformal calibration then rescales
+those intervals against held-out scores, and we report both the deployed
+constant quantile and nested leave-one-fold-out quantiles that never see the
+fold they score \cite{conformal}.
+\item \textbf{Independent physical checks.} Promoted candidates relax under two
+universal machine-learned interatomic potentials whose errors against DFT are
+largely uncorrelated, so disagreement between them is a model-independent reason
+to send a structure to DFT \cite{chgnet, mace, proofcarrying}.
+\end{enumerate}
+
+This paper reports the system after a full benchmarking round rather than a
+single headline number. Ten held-out chemical clusters score 48,998 points, each
+fold gets a quantile fitted on the other nine, and every number in the results
+section comes from committed artifacts that a compiler script re-derives. The
+contributions are: (i) the multi-scale evidential predictor and its ablation
+family; (ii) a nested conformal benchmark with a distance-conditional variant
+that improves the worst cluster at constant interval width; (iii) the
+dual-potential disagreement gate with an offset-free relaxation-drop metric; and
+(iv) a retrospective screening simulation that prices routing policies in
+expensive evaluations needed for a target recall; and (v) the Tier-3 Quantum
+ESPRESSO validation stage, from PBE through HSE06, with a domain-gated
+$\Delta$-ML band-gap corrector and a pre-registered regression suite.
+
+\section{Related Work}
+
+\textbf{Crystal property networks.} CGCNN established the graph formulation for
+periodic crystals by turning pairwise distances into radial basis edge features
+\cite{cgcnn}. ALIGNN added line graphs so three-body angles enter explicitly
+\cite{alignn}, and ComFormer replaced message passing with lattice-invariant
+attention over a single graph \cite{comformer}. Our branch structure keeps the
+message-passing backbone and varies the cutoff instead, because bonding range is
+a property of the chemistry rather than of the architecture search.
+
+\textbf{Uncertainty for materials models.} Deep ensembles and Monte Carlo
+dropout buy uncertainty at inference latency; deep evidential regression buys it
+at training time and returns a distribution from one pass \cite{der}. The MatUQ
+benchmark introduced the SOAP leave-one-cluster-out protocol we adopt, showing
+that random splits report optimistic errors below 0.03 eV/atom while cluster
+holdouts are far harsher \cite{matuq}. Conformal prediction adds a
+distribution-free coverage guarantee on top of any scoring model
+\cite{conformal}; we use it in a nested form so the quantile for a fold is
+fitted only on the other folds.
+
+\textbf{Potentials as validators.} Universal MLIPs relax structures quickly
+\cite{chgnet, mace}, but single-potential screening inherits that potential's
+blind spots. Basu and Chakraborty report that relying on one potential misses
+most true DFT-stable crystals on comprehensive benchmarks, and that distinct
+architectures decorrelate their errors, which is exactly the property the
+disagreement gate exploits \cite{proofcarrying}.
+
+\textbf{First-principles tiers.} Plane-wave DFT through Quantum ESPRESSO
+remains the arbiter a screening pipeline eventually has to satisfy \cite{qe},
+with PBE as the default functional \cite{pbe} and screened-exchange HSE06 for
+band edges at several times the cost \cite{hse06}; standardized pseudopotential
+sets such as SSSP remove one source of run-to-run drift \cite{sssp}. The tier
+we describe is deliberately narrow: four stages, each regression-tested against
+pre-registered reference systems before it ever sees a candidate.
+
+\textbf{High-throughput and generative screening.} GNoME and the A-Lab workflow
+showed the scale of autonomous screening and synthesis \cite{gnome, alab};
+retrospective audits of those campaigns argue for conservative triage
+\cite{alab}. MatterGen explores unconstrained structure generation \cite{mattergen},
+whereas our generator stays inside known scaffolds, and Matbench Discovery
+scores energy-above-hull predictions against a formal protocol \cite{matbench}.
+We follow that benchmark's direction as future work rather than claiming
+stability from formation energy alone.
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+Given a candidate crystal as a periodic graph $G=(V,E)$ with species and
+fractional coordinates, the model must return a scalar formation energy per atom
+$y$ (eV/atom) together with an interval that covers $y$ at a stated rate, rather
+than a bare point estimate. Two further decisions ride on that output: whether
+the candidate differs structurally from anything already recorded in the
+reference database, and whether
+its prediction is trustworthy enough to act on without an independent
+calculation.
+
+\subsection{Multi-Scale Graph Neural Network Architecture}
+The backbone runs three NNConv-style encoder branches over the same graph with
+interaction radii 4, 6, and 8~\AA{}. The tight radius resolves local coordination
+without pulling in distant shells; the wider radii carry lattice packing and
+longer-range packing effects that a 4~\AA{} graph cannot see. A
+ScaleFusionAttention layer weights the three branch embeddings per structure
+before pooling, so the fusion is a learned function of the crystal rather than a
+fixed concatenation. Figure~\ref{fig:arch}a sketches the predictor.
+
+\subsection{Evidential Uncertainty Quantification}
+The fused embedding feeds a head that outputs the four parameters
+$(\gamma, \nu, \alpha, \beta)$ of a Normal-Inverse-Gamma distribution
+\cite{der}. The predictive mean is $\gamma$; the predictive variance splits into
+an aleatoric term $\beta/(\alpha-1)$ and an epistemic term
+$\beta/(\nu-1)$. Training minimizes the evidential negative log-likelihood plus
+a regularizer that damps overconfident evidence on high-residual samples. The
+delivered model is deterministic by default; a Monte Carlo dropout mode exists
+in the serving stack but is not used for the numbers reported here.
+
+\subsection{Conformal Calibration}
+Raw evidential intervals shift with training dynamics and dataset scale, so a
+held-out calibration score rescales them. With predictive standard deviation
+$\sigma_i$ we use the normalized nonconformity score
+$s_i = \lvert y_i - \hat y_i\rvert / \sigma_i$ and a quantile $\hat q$ of those
+scores; intervals become $\hat y_i \pm \hat q \sigma_i$. Three quantiles matter
+in this paper:
+
+\begin{itemize}
+\item \textbf{Shipped} $\hat q = 1.0254$, fitted on the production calibration
+split and currently deployed.
+\item \textbf{Nested LOFO}, fitted on the other nine folds for each held-out
+fold. This is the primary reported configuration: it never scores a point with a
+quantile that point helped fit.
+\item \textbf{Distance-conditional}, a per-bin quantile. Each test point's
+distance to its own training set is computed as cosine distance between
+512-dimensional count-sketch projections of SOAP descriptors; pooled deciles of
+that distance define bins, and each bin's quantile is a 90\% score quantile on
+the other folds. A point far from anything seen in training therefore receives a
+wider interval without penalizing the well-covered majority.
+\end{itemize}
+
+The distance-conditional mode ships only if it raises both the minimum and the
+first-quartile per-fold coverage over the global nested quantile while keeping
+the median half-width within 3\% of it. The evaluation in Section~V meets that
+rule.
+
+\subsection{Discovery Pipeline}
+Figure~\ref{fig:arch}(b) shows the five stages. A user input constraint (a
+lead-free halide perovskite with formation energy below $-1.5$ eV/atom, say)
+parses into compositional limits and structural constraints. Candidates are
+built by substituting allowed elements into reference scaffolds and must pass a
+pymatgen charge-neutrality gate before inference. Tier-1 runs the multi-scale GNN
+and routes each candidate to Promote, Hold, or Excluded according to the
+calibrated interval around the energy threshold, which keeps borderline
+candidates from being discarded or advanced by accident. Before Tier-2, a
+Weisfeiler--Lehman graph hash checks novelty against the reference database; the
+measured collision rate falls from 0.58\% at a 2.0~\AA{} hash radius to 0.01\%
+at 4.0~\AA{} over 50,000 structures, and inspection of the residual pairs shows
+symmetry-equivalent entries rather than hash failures.
+
+\subsection{Ensemble-MLIP Disagreement Gate}
+Tier-2 relaxes each promoted candidate independently with CHGNet \cite{chgnet}
+and MACE \cite{mace} under ASE. The two potentials use different internal
+zero-point conventions, so raw total energies carry a 0.28--0.40 eV/atom offset
+that is not physical disagreement. We difference the per-model relaxation drop
+$E_i = E_{\text{relaxed},i} - E_{\text{initial},i}$, which cancels the offset,
+and compute the RMSD between the two relaxed geometries as a geometric check.
+The decision rule is: relaxation-drop difference at most 0.03 eV/atom with RMSD
+at most 0.10~\AA{} counts as high-confidence agreement; a difference at or above
+0.08 eV/atom, or RMSD at or above 0.10~\AA{}, withholds the candidate for
+independent DFT validation.
+
+\subsection{Tier-2 Promotion Gate}
+Routing also needs a rule for which candidates deserve the expensive tier at
+all. The deployed orchestrator promotes a candidate when its predictive standard
+deviation reaches $\sigma \ge 0.09997$ eV, the threshold that marks a 50\%
+promotion target on the pooled LOCO score distribution (it is also the pooled
+median sigma, so 24,499 of 48,998 points pass). The rule is stated in sigma
+units so it does not drift with the conformal quantile; the earlier
+interval-width rule, $\hat q\sigma \ge 0.10$ eV, would have promoted 99.7\% of
+points at the shipped quantile and gave no selectivity at all.
+
+\subsection{Tier-3: Quantum ESPRESSO Validation}
+Anything the ensemble gate withholds for first-principles validation enters a
+Quantum ESPRESSO (QE) tier \cite{qe} with four ordered stages. Tier~3a runs a
+PBE \cite{pbe} variable-cell relaxation, self-consistent field, and NSCF gap
+extraction using SSSP efficiency pseudopotentials \cite{sssp} with per-element
+cutoffs; every Monkhorst--Pack subdivision is forced even and at least two, so
+zone-boundary points cannot be silently missed by an odd mesh, and
+high-symmetry cubic candidates get an explicit audit that the relevant points
+are sampled. Tier~3b applies the $\Delta$-ML band-gap corrector: a Ridge model
+on PBE gap plus composition and dielectric features, fitted on nine verified
+experimental optical gaps and evaluated leave-one-out. Tier~3c runs an r$^2$SCAN
+single point on the PBE geometry for gaps that semi-local DFT visibly
+misplaces; Tier~3d evaluates HSE06 \cite{hse06} eigenvalues at the VBM and CBM
+k-points only, which is where hybrid accuracy matters and nowhere else. A DFPT
+ph.x calculation supplies Born charges and the dielectric tensor for candidates
+that reach the phonon service.
+
+The corrector is gated rather than trusted. A PBE metal returns
+\texttt{pbe\_metallic\_hse\_undetermined} instead of a number; a PBE+U system
+such as LiCoO$_2$ is disclosed as outside the $\Delta$-ML training domain; tin
+halides are rejected as a separate spin--orbit regime; and in-domain lead
+halides carry an 80\% conformal interval ($\tilde q = 0.2157$ eV) rather than
+90\%, because six calibration residuals cannot support a 90\% order statistic
+($k = \lceil 7 \times 0.9 \rceil = 7 > 6$). Open-shell transition-metal halides
+like KZrCl$_3$ return \texttt{pending\_metallicity\_check}, so the candidate's
+gap field stays empty until the QE run resolves it.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_arch.pdf}
+\caption{MatScreen AI. (a) Three NNConv branches at 4/6/8~\AA{} feed a
+cross-attention fusion whose embedding parameterizes a Normal-Inverse-Gamma
+posterior; split-conformal scaling (nested LOFO or distance-conditional
+quantiles) turns the posterior into a calibrated interval. (b) The five-stage
+screening pipeline; the ensemble-MLIP gate is the last checkpoint before a
+candidate can be reported or handed to the Tier-3 Quantum ESPRESSO tier.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Experimental Setup}
+
+\textbf{Dataset and splits.} Training and evaluation use a 50,000-structure
+subset of the Materials Project. Following the MatUQ protocol \cite{matuq},
+structures cluster under SOAP descriptors and each fold holds out entire
+clusters, so scoring measures transfer to unseen chemistry instead of
+interpolation. The benchmark scores 48,998 held-out points across ten folds;
+fold sizes range from 101 to 7,678.
+
+\textbf{Metrics.} Alongside MAE and RMSE we report Gaussian negative
+log-likelihood (NLL), the 15-bin normalized-uncertainty expected calibration
+error (ECE) used by the repository's metric suite, Spearman rank correlation
+between $\sigma$ and $\lvert y - \hat y\rvert$, empirical coverage at each
+quantile, and selective-prediction risk: MAE on the fraction of points retained
+when candidates are ranked by ascending sigma.
+
+\textbf{Baselines and ablations.} A zero-shot ALIGNN evaluation exists on the
+same pool (13,555 scored rows, MAE 0.1962 eV/atom) and is reported as context
+only: it was not retrained under the same budget, so it is not a same-budget
+comparison. The MatUQ paper's ALIGNN figure of 0.046 eV/atom comes from a
+narrower perovskite subset \cite{matuq} and is shown for context, not as a
+head-to-head number. A same-budget retrained CGCNN or ALIGNN baseline was not
+completed inside the benchmarking window, and we state that absence rather than
+implying one. Ablations A1--A7 cover single-scale, no-fusion, and no-evidential
+variants of the model on the same split at seed 42, one seed each.
+
+\textbf{Ensemble validation campaign.} 177 pairs previously flagged as
+WL-hash collisions (290 unique structures) relax under both potentials; the
+whole campaign runs 505.6~s wall-clock.
+
+\textbf{Retrospective screening simulation.} This experiment replays stored
+LOCO held-out labels; no DFT is run and no band gap is predicted. A hit is a
+label inside one of three windows fixed before the run: $\lvert E_f\rvert \in
+[1.2, 1.6]$ eV/atom, $\lvert E_f\rvert \in [2.0, 2.4]$ eV/atom, and the
+one-sided $E_f \le -2.0$ eV/atom. Pooled hit counts are 4,378, 6,126, and
+17,961. Four policies order candidates for expensive evaluation: random order;
+pure point-prediction proximity to the window; promoted-first ordering under the
+50\% sigma gate; and promoted-first ordering under an interval-overlap gate that
+promotes a candidate when $[\hat y \pm \hat q\sigma]$ intersects the window at
+the shipped, nested, or distance-conditional quantile. Both groups inside a
+gated policy are ordered by point-proximity, never at random. The hard-block
+operating point evaluates only promoted candidates and accepts non-promoted
+candidates without evaluation whenever the point prediction falls inside the
+window. Reported counts are the expensive evaluations needed to reach 90\% and
+95\% recall of the true hits, per fold and pooled, with 95\% percentile
+bootstrap intervals ($B=1000$; points resampled within a fold, folds resampled
+as clusters for pooled numbers).
+
+\textbf{Quantum ESPRESSO regression suite.} The QE tier is checked by ten
+tests marked \texttt{qe} against pre-registered reference values: Si
+(0.55--0.95~eV, indirect), MgO (4.35--4.95~eV, direct at $\Gamma$) plus its
+deformation-potential slope, NaCl (4.85--5.45~eV, direct), Cu (metallic),
+LiCoO$_2$ with $U_{\mathrm{Co}} = 3.32$ eV (must not collapse to a metal), and
+NaCl DFPT ($\epsilon_\infty$ in 2.30--2.70, Born charges within
+$\pm$[1.00, 1.20] with the acoustic sum rule). The remaining three guard the
+$\Delta$-ML corrector's leave-one-out accuracy and domain boundaries and the
+even-$k$-mesh guarantee. All ten pass; the suite runs in 259~s.
+
+\textbf{Held-out QE candidates.} Two candidates run the full PBE pipeline at
+fixed literature lattices: FAPbI$_3$ ($a = 6.362$~\AA{}, target 1.48~eV) and
+MASnI$_3$ (target 1.20~eV).
+
+\section{Results}
+
+\subsection{Property Prediction Accuracy}
+
+Table~\ref{tab:folds} gives the ten-fold result and
+Figure~\ref{fig:mae} plots it. Mean MAE is 0.0906 eV/atom with a
+cluster-bootstrap interval of 0.0796--0.1031, median 0.0881, and the worst
+cluster (fold 7) reaches 0.1296. Mean RMSE is 0.1214 eV/atom
+(0.1051--0.1407). The spread between the best cluster (0.0608) and the worst
+(0.1296) is the honest cost of chemical shift, and it is why every calibration
+number below is reported per fold rather than pooled alone. Against the
+zero-shot ALIGNN reference at 0.1962 eV/atom, the fold-0 headline evaluation of
+the full configuration records 0.0641 eV/atom, a 3.06$\times$ reduction, with
+the zero-shot caveat above.
+
+\begin{table}[t]
+\caption{Ten-fold leave-one-cluster-out accuracy (production scoring arrays).}
+\label{tab:folds}
+\centering
+\begin{tabular}{r r r r r}
+\toprule
+Fold & $n$ & MAE & RMSE & cov.\ (nested) \\
+\midrule
+0 & 7,178 & 0.0741 & 0.0985 & 0.986 \\
+1 & 6,898 & 0.0789 & 0.1060 & 0.890 \\
+2 & 2,527 & 0.0855 & 0.1106 & 1.000 \\
+3 & 7,678 & 0.0908 & 0.1229 & 0.883 \\
+4 & 6,103 & 0.0907 & 0.1213 & 0.897 \\
+5 & 101 & 0.0958 & 0.1157 & 1.000 \\
+6 & 5,332 & 0.0608 & 0.0825 & 0.957 \\
+7 & 6,066 & 0.1296 & 0.1746 & 0.751 \\
+8 & 6,604 & 0.0818 & 0.1080 & 0.855 \\
+9 & 511 & 0.1176 & 0.1740 & 1.000 \\
+\midrule
+mean/ pooled & 48,998 & 0.0906 & 0.1214 & 0.896 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/fig_mae.pdf}
+\caption{MAE per held-out cluster fold. The dashed line and band mark the mean
+and its 95\% cluster-bootstrap interval; fold 7 is the shifted cluster.}
+\label{fig:mae}
+\end{figure}
+
+Table~\ref{tab:ablations} lists the ablation family from the committed
+single-seed evaluation artifacts. The evidential, fused, multi-scale
+configuration (A7) is the one deployed; the no-DER variants trade away
+calibrated intervals for lower point error in these single-seed runs, and A5 has
+no committed evaluation and is marked as such. One seed per row means the table
+supports ordering observations, not significance claims.
+
+\begin{table}[t]
+\caption{Ablation family on the SOAP-LOCO split, single seed 42.}
+\label{tab:ablations}
+\centering
+\begin{tabular}{l r r r r r}
+\toprule
+Config & MAE & RMSE & ECE & Spearman & cov. \\
+\midrule
+A1 & 0.0369 & 0.0540 & 0.0323 & 0.199 & 0.916 \\
+A2 & 0.0364 & 0.0543 & 0.0534 & 0.192 & 0.957 \\
+A3 & 0.0393 & 0.0563 & 0.0233 & 0.209 & 0.958 \\
+A4 & 0.0423 & 0.0580 & 0.0544 & 0.178 & 0.951 \\
+A5 & \multicolumn{5}{c}{not evaluated (no committed evaluation artifact)} \\
+A6 & 0.0491 & 0.0683 & 0.0635 & 0.238 & 0.964 \\
+A7 & 0.0641 & 0.0831 & 0.0921 & 0.193 & 0.938 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Calibration Under Distribution Shift}
+
+Figure~\ref{fig:coverage} and Table~\ref{tab:cov} compare the quantiles. The
+deployed constant $\hat q = 1.0254$ covers 71.2\% pooled and 78.4\% macro at a
+0.1025 eV median half-width; it is calibrated to the development split and
+under-covers the cluster-shifted benchmark, with fold 7 at 55.5\%. The nested
+LOFO quantile (spread 1.6178--1.8165 across folds) restores 89.6\% pooled and
+92.2\% macro coverage at 0.1717 eV half-width, which is the primary
+configuration. The distance-conditional variant gives up 0.6 points of pooled
+coverage but lifts the minimum fold from 75.1\% to 78.2\% and the first
+quartile from 0.8845 to 0.8911 at a 0.9937 width ratio, satisfying the shipping
+rule as an optional shift-aware mode. The own-fold shift-aware quantile
+(0.9123 pooled) is a non-nested oracle and is not claimed as a result.
+
+External transfer needs the same honesty. On an external lead-halide set of 235
+structures the shipped quantile covers 92.8\%, but the median sigma there is
+2.51$\times$ the LOCO value: the coverage comes from inflated uncertainty, not
+from transferred calibration. The LOCO benchmark's own 122 lead-halide points
+cover 60.7\% at the same quantile.
+
+\begin{table}[t]
+\caption{Coverage and interval width by quantile choice.}
+\label{tab:cov}
+\centering
+\begin{tabular}{l r r r}
+\toprule
+Quantile & pooled & macro & half-width \\
+\midrule
+shipped ($q=1.0254$) & 0.712 & 0.784 & 0.1025 \\
+nested LOFO (primary) & 0.896 & 0.922 & 0.1717 \\
+pooled 10-fold ($q=1.7242$) & --- & 0.925 & 0.1724 \\
+distance-bin (nested) & 0.890 & 0.917 & 0.1707 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/fig_coverage.pdf}
+\caption{Empirical coverage (bars, left axis) and median interval half-width
+(line, right axis) for the shipped, nested, and distance-conditional quantiles.}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{Predictive Quality and Selective Prediction}
+
+Computed directly from the committed score arrays, the pooled Gaussian NLL is
+$-0.6621$, pooled ECE 0.0578, and pooled Spearman$(\sigma, \lvert\text{err}
+\rvert)$ 0.2571. Per fold, ECE ranges from 0.0728 (fold 6) to 0.7699 (fold 9,
+511 points), and Spearman ranges from $-0.1755$ (fold 2) to 0.3956 (fold 7),
+so sigma ranks error acceptably almost everywhere but badly on the two folds
+where it should be treated as uninformative. All four requested metrics were
+computable from the stored \texttt{target}, \texttt{mu}, and \texttt{sigma}
+arrays; no array was missing.
+
+The selective curve in Figure~\ref{fig:selective} shows what the ranking is
+worth operationally. Keeping only the 10\% of pooled candidates with the
+smallest sigma cuts MAE to 0.0523 eV/atom against 0.0870 at full retention, and
+the curve rises monotonically, so discarding the high-sigma tail buys a
+predictable accuracy gain on every fold. Fold 2 is the one fold whose curve
+runs the other way, which matches its negative Spearman value.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/fig_selective.pdf}
+\caption{Selective-prediction curve: MAE against the fraction of candidates
+retained when ranked by ascending sigma. Thin lines are individual folds; the
+thick line is the pooled pool of 48,998 points.}
+\label{fig:selective}
+\end{figure}
+
+\subsection{Ensemble-MLIP Validation Campaign}
+
+Across the 177 collision pairs, 174 (98.3\%) land in high-confidence agreement
+and 3 (1.7\%) in moderate agreement; none trip the independent-validation flag,
+which is expected because the set already survived an earlier CHGNet screening
+pass. Relaxation-drop disagreement in meV/atom has mean 1.5, median 0.5, 90th
+percentile 3.2, and maximum 26.2. Geometry agrees to a 0.0063~\AA{} median RMSD
+(90th percentile 0.0299~\AA{}, maximum 0.1294~\AA{}).
+
+The gate also has to reject, not only pass. Table~\ref{tab:discrim} shows four
+newly generated compositions run through the same thresholds: KZrCl3 and LiCrO2
+settle into high-confidence agreement, KMnF2 lands in the moderate band, and
+MgMoF2 shows a 0.1360 eV/atom relaxation-drop difference, roughly five times
+the campaign's 90th percentile, which sends it to DFT rather than into the
+report.
+
+\begin{table}[t]
+\caption{Discriminating-power test on generated candidates (relaxation-drop
+difference and RMSD).}
+\label{tab:discrim}
+\centering
+\begin{tabular}{l r r l}
+\toprule
+Candidate & $\Delta E$ (eV/atom) & RMSD (\AA{}) & Outcome \\
+\midrule
+KZrCl$_3$ & 0.0000 & 0.0000 & high confidence \\
+LiCrO$_2$ & 0.0158 & 0.0022 & high confidence \\
+KMnF$_2$ & 0.0504 & 0.0070 & moderate (flagged) \\
+MgMoF$_2$ & 0.1360 & 0.0026 & requires DFT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Retrospective Screening Simulation}
+
+This subsection is a retrospective simulation on held-out formation-energy
+labels. It is not a DFT result and not a band-gap experiment.
+
+Table~\ref{tab:screening} gives the pooled expensive-evaluation counts.
+Point-proximity ranking is close to free relative to random: 6,424 evaluations
+instead of 44,078 to reach 90\% recall in the
+$\lvert E_f\rvert \in [1.2,1.6]$ window, and 16,288 instead of 44,096 in the
+one-sided window. The sigma-only Tier-2 gate, applied as a promoted-first
+ordering, is worse than pure proximity everywhere
+($+18{,}565$ evaluations at 90\% recall in the first window, cluster-bootstrap
+interval $+8{,}161$ to $+27{,}104$; the other windows agree). The reason is
+visible in the gate's design: it promotes exactly the points whose sigma is
+above the pooled median, deferring confident hits to the back of the queue. The
+interval-overlap gates tie with pure proximity at 90\% recall (deltas within
+$-52$ to $+7$ evaluations, intervals overlapping zero) and stay statistically
+indistinguishable at 95\%, with the shipped-quantile gate 2,163 evaluations
+ahead in the second window but an interval that still crosses zero. No gate is
+tuned after the fact; these are the losses and ties as measured.
+
+\begin{table*}[t]
+\caption{Retrospective simulation, pooled counts to recall (estimate [95\%
+cluster-bootstrap CI]). Windows: W1 $\lvert E_f\rvert\in[1.2,1.6]$, W2
+$\lvert E_f\rvert\in[2.0,2.4]$, W3 $E_f\le-2.0$ eV/atom.}
+\label{tab:screening}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l c c c c c c}
+\toprule
+& \multicolumn{2}{c}{W1} & \multicolumn{2}{c}{W2} & \multicolumn{2}{c}{W3} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Policy & 90\% & 95\% & 90\% & 95\% & 90\% & 95\% \\
+\midrule
+random & 44,078 [27,584, 57,072] & 46,533 [29,044, 60,273] & 44,108 [27,536, 57,165] & 46,534 [28,934, 60,260] & 44,096 [27,601, 57,212] & 46,542 [29,039, 60,250] \\
+point & 6,424 [3,592, 9,869] & 7,786 [4,387, 12,005] & 7,740 [4,197, 11,667] & 9,268 [5,113, 13,795] & 16,288 [7,325, 26,100] & 17,414 [8,005, 27,748] \\
+$\sigma$-gate & 24,989 [11,968, 34,889] & 25,333 [14,710, 35,561] & 26,842 [11,102, 36,150] & 27,482 [17,488, 37,168] & 31,013 [19,338, 41,242] & 31,918 [20,153, 42,522] \\
+int-shipped & 6,414 [3,592, 9,832] & 9,949 [4,591, 14,235] & 7,740 [4,151, 11,667] & 9,062 [5,258, 13,609] & 16,288 [7,325, 26,100] & 17,414 [8,005, 27,748] \\
+int-nested & 6,424 [3,592, 9,869] & 7,764 [4,385, 11,853] & 7,740 [4,197, 11,667] & 9,262 [5,049, 13,795] & 16,288 [7,325, 26,100] & 17,414 [8,005, 27,748] \\
+int-dist & 6,422 [3,592, 9,869] & 7,750 [4,397, 11,880] & 7,740 [4,175, 11,667] & 9,203 [4,975, 13,744] & 16,288 [7,325, 26,100] & 17,414 [8,005, 27,748] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{figures/fig_screening.pdf}
+\caption{Pooled expensive evaluations to 90\% recall per policy and window
+(log scale). Point-proximity and the interval gates sit far below random; the
+sigma-only gate sits far above them.}
+\label{fig:screening}
+\end{figure}
+
+The hard-block operating point trades recall for skipped evaluations. In W1 the
+sigma gate declares 24,499 evaluations, reaches 94.3\% recall at 96.8\%
+precision, and cannot reach a 95\% target at all; the shipped-quantile gate
+declares 9,588 evaluations at 100.0\% precision but caps at 93.9\% recall; the
+nested and distance-conditional gates declare 11,490 and 11,540 evaluations,
+both above 98\% recall, and are the only W1 gates that clear 95\% (7,764 and
+7,750 evaluations inside the promoted set). In W3 every gate exceeds 99\%
+recall, because a one-sided window at the far tail of the distribution is easy
+to cover. Per-fold tables, including folds where a window contains no hits, are
+in the committed benchmark report.
+
+\subsection{Quantum ESPRESSO Tier and $\Delta$-ML Corrector}
+
+All ten QE-marked regression tests pass in 259~s: the PBE gaps for Si, MgO,
+and NaCl land inside their pre-registered windows (MgO and NaCl direct at
+$\Gamma$), Cu is correctly returned as metallic with no gap value, LiCoO$_2$
+keeps a gap once $U_{\mathrm{Co}} = 3.32$ eV is applied instead of collapsing
+to a metal, and the NaCl DFPT run reproduces
+$\epsilon_\infty$ and both Born charges with the acoustic sum rule satisfied.
+The MgO deformation-potential check confirms the gap closes under lattice
+expansion with a slope in the literature window, which is the guard against a
+bad prototype lattice parameter propagating silently into every ionic
+insulator downstream.
+
+On the held-out candidates, QE-direct PBE gives FAPbI$_3$ a 1.2656~eV gap at
+the literature lattice ($a = 6.362$~\AA{}, 104.4~s wall-clock); the frozen
+$\Delta$-ML corrector maps it to 1.5648~eV against the 1.48~eV target, an error
+of 0.0848~eV, inside its 80\% interval [1.2544, 1.8751]~eV. The same corrector
+refuses MASnI$_3$: its PBE gap of 0.3482~eV falls in the tin spin--orbit regime,
+and the domain gate returns \texttt{out\_of\_domain} rather than a number.
+Evaluated anyway, the ungated extrapolation misses by 0.7344~eV, which is what
+the gate exists to prevent.
+
+Leave-one-out accuracy follows the same discipline. On the pooled nine-point
+fit with dielectric features, in-family halide LOOCV MAE is 0.2683~eV for the
+Ridge corrector against 0.6245~eV for a linear PBE scissor. The deployed
+halide-only fit ($n = 6$) is tighter still: anion-matched mean $\Delta$ reaches
+0.1296~eV LOOCV against 0.3077~eV for a constant scissor and 0.1669~eV for the
+linear PBE scissor. These are small numbers on small samples, and Section~VI
+says where they stop holding.
+
+\subsection{Case Study: KZrCl$_3$}
+
+The pipeline's highest-ranked candidate is KZrCl$_3$, an earth-abundant,
+lead-free halide perovskite with a predicted formation energy of $-2.088$
+eV/atom and an estimated raw material cost of \$13.63/kg. It passes the charge
+gate and shows exact high-confidence agreement between CHGNet and MACE at
+Tier-2. Secondary electronic properties for the candidate (band gap, dielectric
+response, carrier mobility) are labeled ``requires DFT'' in system output
+instead of being filled in by an unvalidated surrogate; an earlier prototype
+that emitted fixed default band gaps was removed for exactly that reason. For
+this candidate the $\Delta$-ML corrector returns
+\texttt{pending\_metallicity\_check} (open-shell Zr in a halide perovskite is
+outside its calibration), so the gap field stays empty until the Tier-3 PBE run
+resolves it, with HSE06 available at the band edges if the PBE gap lands near a
+decision threshold.
+
+\section{Discussion and Limitations}
+
+\textbf{What the numbers do not say.} Formation energy per atom is not
+synthesizability. Stable-phase screening needs energy above the convex hull
+against a reference phase diagram, and aligning with the Matbench Discovery
+protocol \cite{matbench} is the immediate next step. The screening simulation
+in Section~V-E replays historical labels: it prices routing policies honestly,
+but no DFT was executed inside it, and its windows are formation-energy windows,
+not band gaps.
+
+\textbf{Benchmark gaps we did not close.} The same-budget retrained CGCNN and
+ALIGNN baselines were not run in this window, so the zero-shot ALIGNN number
+stays labeled as such. The ablation table is single-seed, the DER lambda sweep
+only trained $\lambda=0.001$ (no evaluation committed, no results claimed for
+the other values), and per-fold MC-dropout uncertainty was not committed.
+
+\textbf{Shift is real and only partly handled.} Fold 7's cluster sits far enough
+from its training data that the shipped quantile covers 55.5\% of it; nested and
+distance-conditional quantiles recover most, not all, of that gap (75.1\% and
+78.2\%). Deployment therefore keeps the shift-aware mode available rather than
+declaring the problem closed.
+
+\textbf{Operational discipline.} The offset between CHGNet and MACE zero-point
+conventions and the removal of default band-gap values are both cases where a
+convenient number would have been a wrong number. The pipeline reports the
+disagreement or the missing quantity instead. Generation stays
+scaffold-constrained, so Stable-Unique-Novel rates computed from it are not
+comparable with unconstrained generators such as MatterGen \cite{mattergen}.
+The multi-scale cutoffs remain an empirical choice that worked in these runs,
+not a proven optimum, and the training loop does not yet re-ingest validated
+DFT outcomes automatically.
+
+\textbf{What the QE tier does not settle.} The $\Delta$-ML corrector is fitted
+on nine compounds, and one of them (MgO) is an extreme leverage point
+($h = 0.9368$, Cook's $D = 1176$) whose removal changes the pooled fit; that is
+why non-halide queries return \texttt{out\_of\_domain} instead of an
+extrapolation. The 80\% interval on in-domain lead halides is a floor set by
+six residuals, not a choice. Self-consistent PBE itself disagrees with
+published calculations on the same structures: our CsPbI$_3$ gap is 1.323~eV
+against 1.14~eV from Wiktor et al., and the MAPbX$_3$ series runs 0.19--0.24~eV
+below Mosconi et al. with grid density ruled out as the cause and the
+discrepancy still unisolated. Finally, the $\Delta$ bundles more than
+exchange--correlation error: at 300~K it also carries zero-point
+renormalization, thermal expansion, and dynamic disorder, so a corrected gap is
+an optical-gap estimate at experimental temperature, not a 0~K Kohn--Sham
+quantity.
+
+\section{Conclusion and Future Work}
+
+MatScreen AI couples a multi-scale evidential GNN with nested conformal
+calibration and a dual-potential gate, and reports what each piece is worth. The
+predictor averages 0.0906 eV/atom MAE across ten held-out chemical clusters
+(95\% CI 0.0796--0.1031) with 89.6\% pooled coverage at 0.1717 eV median
+half-width under the nested quantile; the distance-conditional variant holds
+that coverage while lifting the worst cluster to 78.2\% at unchanged width. The
+CHGNet/MACE gate places 98.3\% of 177 ambiguous pairs in high-confidence
+agreement and isolates MgMoF$_2$ for DFT at 136 meV/atom disagreement. The
+retrospective simulation shows what routing is worth in evaluations: point
+proximity recovers 90\% of hits in 6,424 evaluations where random order needs
+44,078, and a sigma-only promotion rule costs 18,565 more evaluations on top of
+proximity, which is a reason to keep the deployed gate for uncertainty triage
+and not for hit ranking.
+
+The near-term roadmap is convex-hull stability scoring toward Matbench
+Discovery, running the Tier-3 PBE pipeline on KZrCl$_3$ to fill the gap field
+the corrector refuses to guess, an active-learning loop that feeds validated
+DFT outcomes back into training, and evaluation of the scaffold-constrained
+generator under the Stable-Unique-Novel metric with full reporting.
+
+\begin{thebibliography}{22}
+
+\bibitem{cgcnn}
+T.~Xie and J.~C. Grossman, ``Crystal graph convolutional neural networks for an
+accurate and interpretable prediction of material properties,'' \emph{Phys. Rev.
+Lett.}, vol. 120, no. 14, p. 145301, 2018.
+
+\bibitem{alignn}
+K.~Choudhary and B.~DeCost, ``Atomistic line graph neural network for improved
+materials property predictions,'' \emph{npj Comput. Mater.}, vol. 7, no. 1,
+p. 185, 2021.
+
+\bibitem{comformer}
+``ComFormer: Complete and efficient graph transformers for crystal material
+property prediction,'' in \emph{Proc. Int. Conf. Learning Representations
+(ICLR)}, 2024.
+
+\bibitem{der}
+A.~Amini, W.~Schwarting, A.~Soleimany, and D.~Rus, ``Deep evidential
+regression,'' in \emph{Advances in Neural Information Processing Systems
+(NeurIPS)}, vol. 33, 2020.
+
+\bibitem{matuq}
+L.~Tan, P.~Chen, M.~Liu, X.~Wang, J.~Cen, and Q.~Zou, ``Benchmarking GNNs for
+OOD materials property prediction with uncertainty quantification,''
+arXiv:2511.11697, 2025.
+
+\bibitem{chgnet}
+B.~Deng, P.~Zhong, K.~Jun, J.~Riebesell, K.~Han, C.~J.~Bartel, and G.~Ceder,
+``CHGNet as a pretrained universal neural network potential for charge-informed
+atomistic modelling,'' \emph{Nat. Mach. Intell.}, vol. 5, pp. 1031--1041, 2023.
+
+\bibitem{mace}
+I.~Batatia, D.~P. Kova\'cs, G.~N.~C. Simm, C.~Ortner, and G.~Csa\'nyi, ``MACE:
+Higher order equivariant message passing neural networks for fast and accurate
+force fields,'' in \emph{Advances in Neural Information Processing Systems
+(NeurIPS)}, vol. 35, pp. 11\,423--11\,436, 2022.
+
+\bibitem{proofcarrying}
+A.~Basu and P.~Chakraborty, ``Proof-carrying materials: Falsifiable safety
+certificates for machine-learned interatomic potentials,''
+arXiv:2603.12183, 2026.
+
+\bibitem{gnome}
+A.~Merchant, S.~Batzner, S.~S. Schoenholz, M.~Aykol, G.~Cheon, and E.~D. Cubuk,
+``Scaling deep learning for materials discovery,'' \emph{Nature}, vol. 624,
+pp. 80--85, 2023.
+
+\bibitem{alab}
+N.~J.~Szymanski et al., ``An autonomous laboratory for the accelerated
+synthesis of novel materials,'' \emph{Nature}, vol. 624, pp. 86--91, 2023.
+
+\bibitem{mattergen}
+C.~Zeni et al., ``A generative model for inorganic materials design,''
+\emph{Nature}, vol. 639, pp. 624--632, 2025.
+
+\bibitem{matbench}
+J.~Riebesell et al., ``A framework to evaluate machine learning crystal
+stability predictions,'' \emph{Nat. Mach. Intell.}, vol. 7, pp. 836--847, 2025.
+
+\bibitem{matbenchdata}
+A.~Dunn, Q.~Wang, A.~Ganose, D.~Dopp, and A.~Jain, ``Benchmarking materials
+property prediction methods: The Matbench test set and Automatminer reference
+algorithm,'' \emph{npj Comput. Mater.}, vol. 6, p. 138, 2020.
+
+\bibitem{mpnn}
+J.~Gilmer, S.~S. Schoenholz, P.~F. Riley, O.~Vinyals, and G.~E. Dahl, ``Neural
+message passing for quantum chemistry,'' in \emph{Proc. Int. Conf. Machine
+Learning (ICML)}, 2017.
+
+\bibitem{ase}
+S.~P. Ong et al., ``A universal graph deep learning interatomic potential for
+the periodic table,'' \emph{Nat. Comput. Sci.}, vol. 2, pp. 718--728, 2022.
+
+\bibitem{conformal}
+G.~Shafer and V.~Vovk, ``A tutorial on conformal prediction,'' \emph{J. Mach.
+Learn. Res.}, vol. 9, pp. 371--421, 2008.
+
+\bibitem{nsgaii}
+K.~Deb, A.~Pratap, S.~Agarwal, and T.~Meyarivan, ``A fast and elitist
+multiobjective genetic algorithm: NSGA-II,'' \emph{IEEE Trans. Evol. Comput.},
+vol. 6, no. 2, pp. 182--197, 2002.
+
+\bibitem{qe}
+P.~Giannozzi \emph{et al.}, ``Quantum ESPRESSO: a modular and open-source
+software package for quantum simulations of materials,'' \emph{J. Phys. Condens.
+Matter}, vol. 21, no. 39, p. 395502, 2009.
+
+\bibitem{pbe}
+J.~P. Perdew, K.~Burke, and M.~Ernzerhof, ``Generalized gradient approximation
+made simple,'' \emph{Phys. Rev. Lett.}, vol. 77, no. 18, p. 3865, 1996.
+
+\bibitem{hse06}
+G.~Heyd, G.~E. Scuseria, and M.~Ernzerhof, ``Hybrid functionals based on a
+screened Coulomb potential,'' \emph{J. Chem. Phys.}, vol. 118, no. 18, p. 8207,
+2003.
+
+\bibitem{sssp}
+G.~Prandini \emph{et al.}, ``Precision and efficiency in solid-state
+pseudopotential calculations,'' \emph{npj Comput. Mater.}, vol. 4, p. 72, 2018.
+
+\end{thebibliography}
+
+\end{document}

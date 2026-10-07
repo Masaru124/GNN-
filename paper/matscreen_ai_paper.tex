@@ -11,9 +11,12 @@ Evidential Uncertainty Quantification and Ensemble-MLIP Cross-Validation
 for Reliability-First Materials Discovery}
 
 \author{
-\IEEEauthorblockN{Matharishwa S, Bichitra Behera, Bharath S, Khushi Kalpesh Joshi}
-\IEEEauthorblockA{Department of Computer Science and Engineering (Data Science)\\
-AMCEC, Bengaluru, Karnataka, India-560083}
+\IEEEauthorblockN{Dr.~VijayKumar K\textsuperscript{1}, Matharishwa S\textsuperscript{2},
+Bichitra Behera\textsuperscript{3}, Bharath S\textsuperscript{4},
+Khushi Kalpesh Joshi\textsuperscript{5}}
+\IEEEauthorblockA{\textsuperscript{1,2,3,4,5}Department of Computer Science and Engineering (Data Science)\\
+AMCEC, Bengaluru, Karnataka, India-560083\\
+\textsuperscript{1}kmk.vijay@gmail.com}
 }
 
 \maketitle
@@ -260,7 +263,7 @@ k-points only, which is where hybrid accuracy matters and nowhere else. A DFPT
 ph.x calculation supplies Born charges and the dielectric tensor for candidates
 that reach the phonon service.
 
-The corrector is gated rather than trusted. A PBE metal returns
+The corrector applies domain gates before it answers. A PBE metal returns
 \texttt{pbe\_metallic\_hse\_undetermined} instead of a number; a PBE+U system
 such as LiCoO$_2$ is disclosed as outside the $\Delta$-ML training domain; tin
 halides are rejected as a separate spin--orbit regime; and in-domain lead
@@ -497,7 +500,7 @@ pass. Relaxation-drop disagreement in meV/atom has mean 1.5, median 0.5, 90th
 percentile 3.2, and maximum 26.2. Geometry agrees to a 0.0063~\AA{} median RMSD
 (90th percentile 0.0299~\AA{}, maximum 0.1294~\AA{}).
 
-The gate also has to reject, not only pass. Table~\ref{tab:discrim} shows four
+The gate also has to reject candidates. Table~\ref{tab:discrim} shows four
 newly generated compositions run through the same thresholds: KZrCl3 and LiCrO2
 settle into high-confidence agreement, KMnF2 lands in the moderate band, and
 MgMoF2 shows a 0.1360 eV/atom relaxation-drop difference, roughly five times

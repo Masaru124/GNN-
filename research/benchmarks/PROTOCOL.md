@@ -178,6 +178,38 @@ silently extended.
 
 ---
 
+## Amendment A1 (2026-10-13, before any round-2 result was read) — throughput-driven scope reduction
+
+Measured on this machine before any benchmark run: the A7 model trains at
+**~0.6 steps/s at batch 32 with 4 dataloader workers** (~53 crystal-graphs/s,
+RTX 4050 Laptop 6 GB, 15.7 GB RAM, other desktop load present). That is ~13 min/epoch
+on the full 18,928-structure matbench_perovskites training fold, i.e. **~32 h per fold at
+the pre-registered 150 epochs**, and ~2.7 h per run on the round-1 MP soap_loco folds
+(train ~35k). The 6 h per-run cap in this protocol would therefore be hit by every
+single full-size run, and none of items 2-4 would produce an early-stopped model.
+
+The pre-registered intent (identical splits, identical budget, nested selection) is kept;
+the dataset size is what has to change. Amendment, applied uniformly to items 2, 3 and 4:
+
+- **Subsample size N = 2,000** structures, taken as the **first 2,000 rows in the official
+  dataset order** (matbench fold-0 train/val/test concatenation order; MatUQ: lowest
+  structure indices). No selection on targets, structures or errors. Same 2,000
+  structures are used for our model, CGCNN, ALIGNN and the single-scale variant.
+- All other pre-registered settings are unchanged: 5 outer folds (official matbench
+  folds restricted to the subsample), inner validation split for early stopping,
+  max 150 epochs, patience 20, batch 32, seeds 42/43/44, 6 h cap per run.
+- **Every table produced under this amendment carries the label
+  `SUBSAMPLE n=2000 (amendment A1)`** and is explicitly **not comparable to the
+  matbench leaderboard**, which is computed on the full 18,928 structures. Leaderboard
+  values are still printed next to ours, with the comparability caveat attached.
+- Item 1 (MatUQ) is run on the **full** MatUQ perovskites SOAP-LOCO fold 0
+  (train 7,148 / val 1,786 / test 9,994) under the 6 h cap, because that is the item
+  whose whole point is comparison to the authors' own numbers on their own splits.
+- Item 6 (DFT vs JARVIS/MP) runs concurrently on CPU and is unaffected.
+
+Anything that does not finish inside these caps is reported `cap-exceeded` with the
+epoch reached, per the rules above.
+
 ## Reporting
 
 - Artifact directory: `research/benchmarks/round2/` (raw JSON/CSV from each runner) and

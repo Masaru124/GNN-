@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-13",
+  "proxy_label": "PROXY-static-labels-no-relaxation-drop",
+  "n_structures": 256925,
+  "tau_90th_pct_chgnet_abs_err_eV_per_atom": 0.21430000000000002,
+  "mae_chgnet": 0.08371009205020921,
+  "mae_mace": 0.07845926749051278,
+  "auc": {
+    "chgnet_error": {
+      "disagreement": 0.5914877077064411,
+      "single_model_abs_dev_from_mean": 0.49441993997819794,
+      "base_rate": 0.0999941617203464
+    },
+    "mace_error": {
+      "disagreement": 0.5766485612149996,
+      "single_model_abs_dev_from_mean": 0.510399150667383,
+      "base_rate": 0.09904446823002822
+    }
+  },
+  "flags": {
+    "10pct": {
+      "n_flagged": 25692,
+      "recall_disagreement": 0.22275416472053558,
+      "recall_single_model": 0.033084228553635374,
+      "precision_disagreement": 0.22275416472053558,
+      "precision_single_model": 0.033084228553635374,
+      "base_rate": 0.0999941617203464
+    },
+    "20pct": {
+      "n_flagged": 51385,
+      "recall_disagreement": 0.16822029775226233,
+      "recall_single_model": 0.09068794395251532,
+      "precision_disagreement": 0.16822029775226233,
+      "precision_single_model": 0.09068794395251532,
+      "base_rate": 0.0999941617203464
+    }
+  },
+  "auc_diff_bootstrap_ci95": [
+    0.09230116493720993,
+    0.10258195809131665
+  ],
+  "auc_diff_mean": 0.09719524115966212,
+  "provenance": {
+    "wbm_summary": "figshare 44225498 (article 22715158 v38)",
+    "chgnet": "figshare 51607268 (article 28187990), chgnet-0.3.0 wbm IS2RE",
+    "mace": "figshare 51607280 (article 28187990), mace-mp-0 wbm IS2RE FIRE",
+    "retrieved": "2026-10-13"
+  },
+  "single_model_baseline_definition": "|e_form_per_atom_chgnet - mean(e_form_per_atom_chgnet)| (the published CHGNet file carries no per-structure uncertainty column)"
+}

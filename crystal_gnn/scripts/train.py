@@ -162,12 +162,22 @@ def load_data(data_dir: str):
     with labels_path.open("r", encoding="utf-8") as f_in:
         reader = csv.DictReader(f_in)
         for row in reader:
-            labels[row["material_id"]] = {
+            entry = {
                 "formation_energy_per_atom": float(row["formation_energy_per_atom"]),
                 "band_gap": float(row["band_gap"]),
                 "crystal_system": row.get("crystal_system", "triclinic"),
                 "nelements": int(row.get("nelements", 0)),
             }
+            # Keep any extra numeric columns so an external dataset can carry a
+            # target other than the two defaults (e.g. MatUQ refractive index).
+            for key, value in row.items():
+                if key in ("material_id", "crystal_system") or key in entry:
+                    continue
+                try:
+                    entry[key] = float(value)
+                except (TypeError, ValueError):
+                    continue
+            labels[row["material_id"]] = entry
     return structures, labels
 
 
@@ -274,7 +284,7 @@ def main() -> None:
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--ablation", type=str, default=None, choices=[None, "A1", "A2", "A3", "A4", "A5", "A6", "A7"])
     parser.add_argument("--split", type=str, default="random", choices=["random", "soap_loco", "crystal_system", "composition"])
-    parser.add_argument("--target", type=str, default="formation_energy_per_atom", choices=["formation_energy_per_atom", "band_gap"])
+    parser.add_argument("--target", type=str, default="formation_energy_per_atom")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--resume", type=str, default=None)

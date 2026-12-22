@@ -39,6 +39,7 @@ independent validation truth.
 
 import time
 import logging
+import threading
 import numpy as np
 from typing import Any, Dict, List, Optional, Tuple
 from pymatgen.core import Structure
@@ -97,41 +98,60 @@ class PhysicsValidationLayer:
     RMSD_THRESHOLD_HIGH = 0.1      # Å — below this = structurally close
     RMSD_THRESHOLD_MOD = 0.3       # Å — below this = moderate structural agreement
 
-    def __init__(self, use_gpu: bool = False):
+    def __init__(self, use_gpu: bool = False, preload: bool = False):
         self.use_gpu = use_gpu
         self.device = "cuda" if use_gpu else "cpu"
         self.chgnet_calc = None
         self.mace_calc = None
+        self._calcs_loaded = False
+        self._calcs_lock = threading.Lock()
 
-        # Initialize CHGNet calculator
-        if HAS_CHGNET and HAS_ASE:
-            try:
-                model = CHGNet.load()
-                self.chgnet_calc = CHGNetCalculator(model=model, use_device=self.device)
-                logger.info("[PhysicsValidation] CHGNet calculator loaded successfully.")
-            except Exception as e:
-                logger.warning(f"[PhysicsValidation] CHGNet initialization failed: {e}")
-                self.chgnet_calc = None
-
-        # Initialize MACE calculator
-        if HAS_MACE and HAS_ASE:
-            try:
-                self.mace_calc = mace_mp(
-                    model="medium", dispersion=False, device=self.device,
-                    default_dtype="float64",  # float64 for geometry optimization accuracy, not MD speed
-                )
-                logger.info("[PhysicsValidation] MACE-MP-0 (medium) calculator loaded successfully.")
-            except Exception as e:
-                logger.warning(f"[PhysicsValidation] MACE initialization failed: {e}")
-                self.mace_calc = None
-
-        # StructureMatcher for RMSD between relaxed geometries
+        # StructureMatcher for RMSD between relaxed geometries (cheap, no weights)
+        self._matcher = None
         if HAS_STRUCTURE_MATCHER:
             self._matcher = StructureMatcher(
                 ltol=0.3, stol=0.5, angle_tol=10,
                 primitive_cell=False, scale=True,
                 attempt_supercell=False
             )
+
+        # Loading CHGNet + MACE reads ~500 MB of weights off disk and costs tens of
+        # seconds. Doing that in __init__ made *importing* the API pay for it even
+        # when no discovery job ever runs a relaxation. Defer to first use instead.
+        if preload:
+            self._ensure_calcs()
+
+    def _ensure_calcs(self) -> None:
+        """Load CHGNet + MACE weights on first relaxation (idempotent, thread-safe)."""
+        if self._calcs_loaded:
+            return
+        with self._calcs_lock:
+            if self._calcs_loaded:
+                return
+
+            if HAS_CHGNET and HAS_ASE:
+                try:
+                    from chgnet.model.model import CHGNet as _CHGNet
+                    model = _CHGNet.load()
+                    self.chgnet_calc = CHGNetCalculator(model=model, use_device=self.device)
+                    logger.info("[PhysicsValidation] CHGNet calculator loaded successfully.")
+                except Exception as e:
+                    logger.warning(f"[PhysicsValidation] CHGNet initialization failed: {e}")
+                    self.chgnet_calc = None
+
+            if HAS_MACE and HAS_ASE:
+                try:
+                    from mace.calculators import mace_mp as _mace_mp
+                    self.mace_calc = _mace_mp(
+                        model="medium", dispersion=False, device=self.device,
+                        default_dtype="float64",  # float64 for geometry optimization accuracy, not MD speed
+                    )
+                    logger.info("[PhysicsValidation] MACE-MP-0 (medium) calculator loaded successfully.")
+                except Exception as e:
+                    logger.warning(f"[PhysicsValidation] MACE initialization failed: {e}")
+                    self.mace_calc = None
+
+            self._calcs_loaded = True
 
     # ──────────────────────────────────────────────────────────────────────
     # Shared relaxation helper
@@ -254,10 +274,10 @@ class PhysicsValidationLayer:
         max_steps: int = 50,
         fmax_threshold: float = 0.1
     ) -> Dict[str, Any]:
-        """Run CHGNet + MACE ensemble relaxation and compute disagreement metrics.
-
-        If MACE is unavailable, falls back to CHGNet-only with ensemble_status='single_model_only'.
-        If both are unavailable, falls back to the surrogate physics validation."""
+        """Run CHGNet + MACE ensemble relaxation and compute disagreement metrics.        If MACE is unavailable, falls back to CHGNet-only with ensemble_status='single_model_only'.
+        If both are unavailable, falls back to the surrogate physics validation.
+        """
+        self._ensure_calcs()
         t0 = time.time()
 
         # ── Case 1: Both models available — full ensemble ────────────────
@@ -375,6 +395,7 @@ class PhysicsValidationLayer:
         Perform geometry optimization (relaxation) on candidate structure using MLIP.
         Records step-by-step energy trajectory and atomic position displacements.
         """
+        self._ensure_calcs()
         t0 = time.time()
         initial_coords = np.array([site.coords for site in structure])
 

@@ -32,6 +32,10 @@ Phase 1/
 crystal_gnn/data/cache/
 crystal_gnn/data/raw/
 
+# QE runtime state: pseudopotentials are fetched at runtime and the DFT result
+# cache is machine/run specific (keyed on the local QE build fingerprint).
+/qe/cache/
+
 # Explicitly track crystal_gnn Python package data module
 !crystal_gnn/crystal_gnn/data/
 !crystal_gnn/crystal_gnn/data/*.py

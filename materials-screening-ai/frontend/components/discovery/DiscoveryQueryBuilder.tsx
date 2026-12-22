@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Sparkles, DollarSign, ShieldAlert, Cpu, Zap, MessageSquareText, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+// Same-origin Next.js proxy (/api/* -> backend) so the app works from any host.
+const API_BASE_URL = "";
 
 export interface DiscoveryQueryPayload {
   title?: string;

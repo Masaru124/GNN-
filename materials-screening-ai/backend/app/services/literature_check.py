@@ -21,6 +21,7 @@ import logging
 import hashlib
 import json
 import os
+import threading
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote
 
@@ -34,6 +35,8 @@ logger = logging.getLogger(__name__)
 
 # Cache results for 24 hours to avoid hammering APIs on repeated queries
 _CACHE: Dict[str, Dict] = {}
+_CACHE_LOCK = threading.Lock()
+_SESSION_LOCAL = threading.local()
 _CACHE_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "lit_check_cache.json")
 
 # Polite pool contact email (required by Crossref for polite pool access — faster rate limits)
@@ -89,11 +92,20 @@ class LiteratureCheckService:
 
     def __init__(self, timeout: int = 8):
         self.timeout = timeout
-        self.session = requests.Session() if HAS_REQUESTS else None
-        if self.session:
-            self.session.headers.update({
+
+    @property
+    def session(self):
+        """One requests.Session per thread (Session is not thread-safe)."""
+        if not HAS_REQUESTS:
+            return None
+        sess = getattr(_SESSION_LOCAL, "session", None)
+        if sess is None:
+            sess = requests.Session()
+            sess.headers.update({
                 "User-Agent": f"MatScreenAI/1.0 (mailto:{CROSSREF_MAILTO})"
             })
+            _SESSION_LOCAL.session = sess
+        return sess
 
     def check_formula(self, formula: str) -> Dict[str, Any]:
         """
@@ -110,9 +122,11 @@ class LiteratureCheckService:
             return self._no_requests_fallback(formula)
 
         cache_key = _cache_key(formula)
-        if cache_key in _CACHE:
+        with _CACHE_LOCK:
+            cached = _CACHE.get(cache_key)
+        if cached is not None:
             logger.debug(f"[LiteratureCheck] Cache hit for {formula}")
-            result = _CACHE[cache_key].copy()
+            result = cached.copy()
             result["from_cache"] = True
             return result
 
@@ -179,8 +193,9 @@ class LiteratureCheckService:
             "_cached_at": time.time(),
         }
 
-        _CACHE[cache_key] = result
-        _save_cache()
+        with _CACHE_LOCK:
+            _CACHE[cache_key] = result
+            _save_cache()
         return result
 
     def _query_crossref(self, formula: str) -> List[Dict]:

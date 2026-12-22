@@ -13,7 +13,7 @@ interface UploadBoxProps {
 
 const SAMPLE_CIFS = {
   TiO2: `data_TiO2
-_symmetry_space_group_name_H-M   'P 42/m n m'
+_symmetry_space_group_name_H-M   'P 1'
 _cell_length_a   4.593
 _cell_length_b   4.593
 _cell_length_c   2.959
@@ -34,7 +34,7 @@ O3 O 0.8050 0.1950 0.5000
 O4 O 0.1950 0.8050 0.5000`,
 
   LiFePO4: `data_LiFePO4
-_symmetry_space_group_name_H-M   'P n m a'
+_symmetry_space_group_name_H-M   'P 1'
 _cell_length_a   10.330
 _cell_length_b   6.010
 _cell_length_c   4.690
@@ -47,15 +47,37 @@ _atom_site_type_symbol
 _atom_site_fract_x
 _atom_site_fract_y
 _atom_site_fract_z
-Li1 Li 0.0000 0.0000 0.0000
-Fe1 Fe 0.2822 0.2500 0.9747
-P1 P 0.0949 0.2500 0.4183
-O1 O 0.0968 0.2500 0.7424
-O2 O 0.4571 0.2500 0.2060
-O3 O 0.1658 0.0466 0.2847`,
+Li1 Li 0.0000 0.5000 0.0000
+Li2 Li 0.0000 0.0000 0.0000
+Li3 Li 0.5000 0.0000 0.5000
+Li4 Li 0.5000 0.5000 0.5000
+Fe1 Fe 0.7178 0.7500 0.0253
+Fe2 Fe 0.2178 0.7500 0.4747
+Fe3 Fe 0.7822 0.2500 0.5253
+Fe4 Fe 0.2822 0.2500 0.9747
+P1 P 0.9051 0.7500 0.5817
+P2 P 0.4051 0.7500 0.9183
+P3 P 0.5949 0.2500 0.0817
+P4 P 0.0949 0.2500 0.4183
+O1 O 0.9032 0.7500 0.2576
+O2 O 0.4032 0.7500 0.2424
+O3 O 0.5968 0.2500 0.7576
+O4 O 0.0968 0.2500 0.7424
+O5 O 0.5429 0.7500 0.7940
+O6 O 0.0429 0.7500 0.7060
+O7 O 0.9571 0.2500 0.2940
+O8 O 0.4571 0.2500 0.2060
+O9 O 0.8342 0.5466 0.7153
+O10 O 0.8342 0.9534 0.7153
+O11 O 0.3342 0.9534 0.7847
+O12 O 0.6658 0.4534 0.2153
+O13 O 0.1658 0.0466 0.2847
+O14 O 0.6658 0.0466 0.2153
+O15 O 0.3342 0.5466 0.7847
+O16 O 0.1658 0.4534 0.2847`,
 
   BaTiO3: `data_BaTiO3
-_symmetry_space_group_name_H-M   'P m -3 m'
+_symmetry_space_group_name_H-M   'P 1'
 _cell_length_a   4.000
 _cell_length_b   4.000
 _cell_length_c   4.000
@@ -75,7 +97,7 @@ O2 O 0.5000 0.0000 0.5000
 O3 O 0.0000 0.5000 0.5000`,
 
   MoS2: `data_MoS2
-_symmetry_space_group_name_H-M   'P 63/m m c'
+_symmetry_space_group_name_H-M   'P 1'
 _cell_length_a   3.160
 _cell_length_b   3.160
 _cell_length_c   12.290

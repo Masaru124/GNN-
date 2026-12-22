@@ -1,0 +1,431 @@
+=== P0 (align=CENTER (1), style=Normal) ===
+TEXT: An Artificial Intelligence Based System for Cancer Detection and Multi-Class Classification Using a Hybrid CNN–BiLSTM Architecture
+  RUN: "An Artificial Intelligence Based System for Cancer Detection and Multi-Class Classification Using a Hybrid CNN–" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " Architecture" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P1 (align=JUSTIFY (3), style=Normal) ===
+TEXT: FIELD OF INVENTION
+  RUN: "FIELD OF INVENTION" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P2 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The present invention relates to the field of artificial intelligence, deep learning, and medical image analysis. More particularly, the present invention relates to a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (BiLSTM) network.
+  RUN: "The present invention relates to the field of artificial intelligence, deep learning, and medical image analysis. More particularly, the present invention relates to a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") network." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P3 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The invention provides an automated framework for processing medical images to detect cancer and classify multiple cancer types. The hybrid CNN–BiLSTM architecture is configured to extract discriminative image features and learn contextual feature relationships for computer-aided medical image analysis.
+  RUN: "The invention provides an automated framework for processing medical images to detect cancer and classify multiple cancer types. The hybrid CNN–" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " architecture is configured to extract discriminative image features and learn contextual feature relationships for computer-aided medical image analysis." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P4 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The system is configured to assist healthcare professionals by providing automated analysis of medical images and generating diagnostic outputs for early cancer detection and multi-class classification. The invention may be implemented using one or more computing devices, cloud computing platforms, edge computing devices, or healthcare information systems.
+  RUN: "The system is configured to assist healthcare professionals by providing automated analysis of medical images and generating diagnostic outputs for early cancer detection and multi-class classification. The invention may be implemented using one or more computing devices, cloud computing platforms, edge computing devices, or healthcare information systems." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P5 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The invention is applicable to hospitals, diagnostic laboratories, healthcare centers, telemedicine platforms, research organizations, and other healthcare environments. The system is configured to process medical images obtained from imaging modalities including histopathology, magnetic resonance imaging (MRI), computed tomography (CT), mammography, ultrasound, dermoscopy, and other medical imaging techniques to support computer-assisted cancer diagnosis.
+  RUN: "The invention is applicable to hospitals, diagnostic laboratories, healthcare " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "centers" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ", telemedicine platforms, research organizations, and other healthcare environments. The system is configured to process medical images obtained from imaging modalities including histopathology, magnetic resonance imaging (MRI), computed tomography (CT), mammography, ultrasound, " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "dermoscopy" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ", and other medical imaging techniques to support computer-assisted cancer diagnosis." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P6 (align=JUSTIFY (3), style=Normal) ===
+TEXT: BACKGROUND OF INVENTION
+  RUN: "BACKGROUND OF INVENTION" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P7 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Cancer is one of the leading causes of death worldwide. Early detection plays an important role in improving treatment outcomes and increasing the chances of patient survival. However, identifying cancer at an early stage is often difficult because the symptoms may be unclear and the analysis of medical images requires significant expertise and time.
+  RUN: "Cancer is one of the leading causes of death worldwide. Early detection plays an important role in improving treatment outcomes and increasing the chances of patient survival. However, identifying cancer at an early stage is often difficult because the symptoms may be unclear and the analysis of medical images requires significant expertise and time." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P8 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Traditional cancer diagnosis mainly depends on the manual examination of medical images such as histopathology slides, MRI, CT scans, mammograms, and ultrasound images by medical professionals. This process can be time-consuming and may lead to variations in diagnosis due to human error, fatigue, increasing clinical workload, and differences in clinical experience. Moreover, manual examination of large volumes of medical images may delay diagnosis and treatment.
+  RUN: "Traditional cancer diagnosis mainly depends on the manual examination of medical images such as histopathology slides, MRI, CT scans, mammograms, and ultrasound images by medical professionals. This process can be time-consuming and may lead to variations in diagnosis due to human error, fatigue, increasing clinical workload, and differences in clinical experience. Moreover, manual examination of large volumes of medical images may delay diagnosis and treatment." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P9 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Although computer-aided diagnostic systems have been developed to support medical image analysis, many existing systems provide only limited automation and often rely on handcrafted feature extraction techniques or individual deep learning models. Such approaches may not effectively capture complex cancer characteristics from different imaging modalities, resulting in reduced classification accuracy, increased computational complexity, and limited capability for reliable multi-class cancer classification.
+  RUN: "Although computer-aided diagnostic systems have been developed to support medical image analysis, many existing systems provide only limited automation and often rely on handcrafted feature extraction techniques or individual deep learning models. Such approaches may not effectively capture complex cancer characteristics from different " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "imaging modalities, resulting in reduced classification accuracy, increased computational complexity, and limited capability for reliable multi-class cancer classification." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P10 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Recent developments in artificial intelligence and deep learning have improved automated medical image analysis. Convolutional Neural Networks (CNNs) have demonstrated effective image feature extraction; however, they may not adequately capture contextual relationships among the extracted features. Similarly, Bidirectional Long Short-Term Memory (BiLSTM) networks are capable of learning contextual information but may not achieve optimal classification performance when used independently.
+  RUN: "Recent developments in artificial intelligence and deep learning have improved automated medical image analysis. Convolutional Neural Networks (CNNs) have demonstrated effective image feature extraction; however, they may not adequately capture contextual relationships among the extracted features. Similarly, Bidirectional Long Short-Term Memory (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") networks are capable of learning contextual information but may not achieve optimal classification performance when used independently." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P11 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Accordingly, there is a need for a computer-implemented system and method that provides improved automation, efficient feature learning, enhanced classification accuracy, reduced computational complexity, and reliable multi-class cancer classification. The present invention addresses these limitations by employing a hybrid CNN–BiLSTM network that automatically extracts discriminative image features, learns contextual feature relationships, reduces diagnostic errors and processing time, and assists healthcare professionals in making faster and more accurate clinical decisions.
+  RUN: "Accordingly, there is a need for a computer-implemented system and method that provides improved automation, efficient feature learning, enhanced classification accuracy, reduced computational complexity, and reliable multi-class cancer classification. The present invention addresses these limitations by employing a hybrid CNN–" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " network that automatically extracts discriminative image features, learns contextual feature relationships, reduces diagnostic errors and processing time, and assists healthcare professionals in making faster and more accurate clinical decisions." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P12 (align=JUSTIFY (3), style=Normal) ===
+TEXT: SUMMARY OF INVENTION
+  RUN: "SUMMARY OF INVENTION" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P13 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The present invention provides a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (BiLSTM) network. The invention is configured to automatically analyze medical images for detecting cancer at an early stage and accurately classifying different types of cancer.
+  RUN: "The present invention provides a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") network. The invention is configured to automatically analyze medical images for detecting cancer at an early stage and accurately classifying different types of cancer." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P14 (align=JUSTIFY (3), style=Normal) ===
+TEXT: In one embodiment, the system receives medical images from one or more imaging modalities, including histopathology, magnetic resonance imaging (MRI), computed tomography (CT), mammography, ultrasound, and dermoscopic imaging. The received images are preprocessed by performing image resizing, noise removal, normalization, contrast enhancement, and optional data augmentation to generate standardized input images suitable for further analysis.
+  RUN: "In one embodiment, the system receives medical images from one or more imaging modalities, including histopathology, magnetic resonance imaging (MRI), computed tomography (CT), mammography, ultrasound, and " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "dermoscopic" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " imaging. The received images are preprocessed by performing image resizing, noise removal, normalization, contrast enhancement, and optional data augmentation to generate standardized input images suitable for further analysis." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P15 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The preprocessed images are processed by the CNN module to automatically extract discriminative spatial features associated with cancer. The extracted feature representations are subsequently supplied to the BiLSTM module, which learns contextual relationships among the extracted features to generate refined feature representations for improved classification performance.
+  RUN: "The preprocessed images are processed by the CNN module to automatically extract discriminative spatial features associated with cancer. The extracted feature representations are subsequently supplied to the " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " module, which learns contextual relationships among the extracted features to generate refined feature representations for improved classification performance." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P16 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The refined feature representations are processed by a classification module configured to classify the input medical image into one of multiple cancer classes or a normal class. The system further generates a predicted class, confidence score, probability values, and a diagnostic report to assist healthcare professionals in clinical decision-making.
+  RUN: "The refined feature representations are processed by a classification module configured to classify the input medical image into one of multiple cancer classes or a normal class. The system further generates a predicted class, confidence score, probability values, and a diagnostic report to assist healthcare professionals in clinical decision-making." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P17 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The integration of the CNN and BiLSTM modules provides enhanced spatial feature extraction and contextual feature learning, thereby improving diagnostic accuracy, reducing false-positive and false-negative predictions, improving computational efficiency, and reducing diagnostic time. The invention eliminates the need for manual feature extraction and enables reliable automated multi-class cancer classification across different medical imaging modalities.
+  RUN: "The integration of the CNN and " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " modules provides enhanced spatial feature extraction and contextual feature learning, thereby improving diagnostic accuracy, reducing false-positive and false-negative predictions, improving computational efficiency, and " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "reducing diagnostic time. The invention eliminates the need for manual feature extraction and enables reliable automated multi-class cancer classification across different medical imaging modalities." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P18 (align=JUSTIFY (3), style=Normal) ===
+TEXT: In another embodiment, the system may be implemented on one or more computing devices, cloud computing platforms, edge computing devices, or healthcare information systems to support real-time computer-aided diagnosis. The modular architecture allows the system to be adapted to different cancer types, medical imaging modalities, and clinical environments without substantial modification.
+  RUN: "In another embodiment, the system may be implemented on one or more computing devices, cloud computing platforms, edge computing devices, or healthcare information systems to support real-time computer-aided diagnosis. The modular architecture allows the system to be adapted to different cancer types, medical imaging modalities, and clinical environments without substantial modification." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P19 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Accordingly, the present invention provides an efficient, reliable, scalable, and computer-implemented solution for early cancer detection and multi-class cancer classification, thereby supporting healthcare professionals in delivering timely diagnosis, improving patient care, and facilitating deployment in hospitals, diagnostic laboratories, telemedicine platforms, and other healthcare environments.
+  RUN: "Accordingly, the present invention provides an efficient, reliable, scalable, and computer-implemented solution for early cancer detection and multi-class cancer classification, thereby supporting healthcare professionals in delivering timely diagnosis, improving patient care, and facilitating deployment in hospitals, diagnostic laboratories, telemedicine platforms, and other healthcare environments." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P20 (align=JUSTIFY (3), style=Normal) ===
+TEXT: DETAILED DESCRIPTION OF THE INVENTION
+  RUN: "DETAILED DESCRIPTION OF THE INVENTION" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P21 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Referring to FIG. 1, the present invention discloses a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (BiLSTM) network. The system comprises an Image Acquisition Module (100), an Image Preprocessing Module (200), a Feature Extraction Module (300), a Sequential Feature Learning Module (400), a Classification Module (500), a Prediction and Result Generation Module (600), and a System Support Module (700). These modules are operatively connected to provide automated medical image analysis for cancer detection and multi-class classification.
+  RUN: "Referring to FIG. 1, the present invention discloses a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") network. The system comprises an Image Acquisition Module (100), an Image Preprocessing Module (200), a Feature Extraction Module (300), a Sequential Feature Learning Module (400), a Classification Module (500), a Prediction and Result Generation Module (600), and a System Support Module (700). These modules are operatively connected to provide automated medical image analysis for cancer detection and multi-class classification." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P22 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The Image Acquisition Module (100) is configured to receive one or more medical images from different imaging modalities. The module may acquire histopathology images (110), magnetic resonance imaging (MRI) images (120), computed tomography (CT) scan images (130), mammography images (140), ultrasound images (150), dermoscopic images (160), or other medical images (170). The acquired images are temporarily stored and transmitted to the preprocessing module for further analysis.
+  RUN: "The Image Acquisition Module (100) is configured to receive one or more medical images from different imaging modalities. The module may acquire histopathology images (110), magnetic resonance imaging (MRI) images (120), computed tomography (CT) scan images (130), mammography images (140), ultrasound images (150), " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "dermoscopic" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " images (160), or other medical images (170). The acquired images are temporarily stored and transmitted to the preprocessing module for further analysis." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P23 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The Image Preprocessing Module (200) improves image quality and generates standardized input images for the deep learning framework. The preprocessing module performs image resizing (210), noise removal (220), normalization (230), contrast enhancement (240), and, in one embodiment, data augmentation (250) using one or more image transformation techniques. The resulting preprocessed image (260) is supplied to the Feature Extraction Module (300).
+  RUN: "The Image Preprocessing Module (200) improves image quality and generates standardized input images for the deep learning framework. The preprocessing module performs image resizing (210), noise removal (220), normalization (230), contrast enhancement (240), and, in one embodiment, data augmentation (250) using one or more image transformation techniques. The resulting preprocessed image (260) is supplied to the Feature Extraction Module (300)." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P24 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The Feature Extraction Module (300) comprises a Convolutional Neural Network (CNN) configured to automatically extract discriminative spatial features from the preprocessed medical image. The module includes one or more convolution layers with Rectified Linear Unit (ReLU) activation (320, 340, 360), max pooling layers (330, 350), and a global average pooling layer (370) to generate a compact CNN feature vector (380) representing significant image characteristics associated with cancer.
+  RUN: "The Feature Extraction Module (300) comprises a Convolutional Neural Network (CNN) configured to automatically extract discriminative spatial features from the preprocessed medical image. The module includes one or more convolution layers with Rectified Linear Unit (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "ReLU" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") activation (320, 340, 360), max pooling layers (330, 350), and a global average " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "pooling layer (370) to generate a compact CNN feature vector (380) representing significant image characteristics associated with cancer." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P25 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The generated feature vector is transmitted to the Sequential Feature Learning Module (400) comprising a Bidirectional Long Short-Term Memory (BiLSTM) network. The CNN feature vector (410) is processed in forward and backward directions by the BiLSTM layer (420), and the outputs are combined through a feature concatenation unit (430) to generate a refined BiLSTM feature vector (440). The hybrid CNN–BiLSTM architecture enables improved spatial feature extraction and contextual feature learning for reliable cancer classification.
+  RUN: "The generated feature vector is transmitted to the Sequential Feature Learning Module (400) comprising a Bidirectional Long Short-Term Memory (" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: ") network. The CNN feature vector (410) is processed in forward and backward directions by the " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " layer (420), and the outputs are combined through a feature concatenation unit (430) to generate a refined " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " feature vector (440). The hybrid CNN–" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " architecture enables improved spatial feature extraction and contextual feature learning for reliable cancer classification." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P26 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The refined feature vector is processed by the Classification Module (500) comprising one or more fully connected layers (510) and a Softmax activation unit (520). The classification module determines whether the input image corresponds to a normal class or one of multiple cancer classes and generates a multi-class classification output (530).
+  RUN: "The refined feature vector is processed by the Classification Module (500) comprising one or more fully connected layers (510) and a " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "Softmax" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " activation unit (520). The classification module determines whether the input image corresponds to a normal class or one of multiple cancer classes and generates a multi-class classification output (530)." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P27 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The classification result is transmitted to the Prediction and Result Generation Module (600). The module generates the predicted cancer class (610), confidence score (620), probability values (630), and, in one embodiment, visual highlighting (640) of suspicious regions within the medical image. A diagnostic report (650) is automatically generated and displayed or stored through a result display and storage unit (660).
+  RUN: "The classification result is transmitted to the Prediction and Result Generation Module (600). The module generates the predicted cancer class (610), confidence score (620), probability values (630), and, in one embodiment, visual highlighting (640) of suspicious regions within the medical image. A diagnostic report (650) is automatically generated and displayed or stored through a result display and storage unit (660)." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P28 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The system further comprises a System Support Module (700) including a user interface (710), a data management and storage unit (720), a model training and validation unit (730), a security and privacy management unit (740), and a cloud or edge deployment unit (750). The System Support Module facilitates secure operation, model management, data storage, and deployment of the invention in hospitals, diagnostic laboratories, telemedicine platforms, research organizations, cloud computing platforms, edge computing devices, and other healthcare environments.
+  RUN: "The system further comprises a System Support Module (700) including a user interface (710), a data management and storage unit (720), " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "a model" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " training and validation unit (730), a security and privacy management unit (740), and a cloud or edge deployment unit (750). The System Support Module facilitates secure operation, model management, data storage, and deployment of the invention in hospitals, diagnostic laboratories, telemedicine platforms, research organizations, cloud computing platforms, edge computing devices, and other healthcare environments." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P29 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The integrated architecture enables automated acquisition, preprocessing, feature extraction, contextual feature learning, multi-class classification, and diagnostic report generation for medical image analysis. By integrating CNN-based feature extraction with BiLSTM-based contextual feature learning, the present invention improves automation, enhances classification accuracy, reduces false-positive and false-negative predictions, improves computational efficiency, minimizes diagnostic time, and supports reliable computer-aided clinical decision-making.
+  RUN: "The integrated architecture enables automated acquisition, preprocessing, feature extraction, contextual feature learning, multi-class classification, and diagnostic report generation for medical image analysis. By integrating CNN-based feature extraction with " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "BiLSTM" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "-based contextual feature learning, the present invention improves automation, enhances classification accuracy, reduces false-positive and false-negative predictions, improves computational efficiency, minimizes diagnostic time, and supports reliable computer-aided clinical decision-making." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P30 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Although the present invention has been described with reference to one or more exemplary embodiments, it will be understood by persons skilled in the art that various modifications, substitutions, and equivalent implementations may be made without departing from the scope of the invention as defined in the appended claims.
+  RUN: "Although the present invention has been described with reference to one or more exemplary embodiments, it will be understood by persons skilled in the art that various modifications, substitutions, and equivalent implementations may be made without departing from the scope of the invention as defined in the appended claims." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P31 (align=JUSTIFY (3), style=Normal) ===
+TEXT: DETAILED DESCRIPTION OF THE DRAWING
+  RUN: "DETAIL" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: "ED" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " DESCRIPTION OF THE DRAWING" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P32 (align=JUSTIFY (3), style=Normal) ===
+TEXT: FIG. 1 illustrates the architecture of a computer-implemented system for early cancer detection and multi-class cancer classification using a hybrid CNN–BiLSTM network.
+  RUN: "FIG. 1 illustrates the architecture of a computer-implemented system for early cancer detection and multi-class cancer classification using a hybrid CNN–BiLSTM network." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P33 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The system comprises an Image Acquisition Module (100) for receiving medical images, an Image Preprocessing Module (200) for image enhancement and normalization, a CNN Feature Extraction Module (300) for extracting discriminative image features, a BiLSTM Feature Learning Module (400) for learning contextual relationships among the extracted features, a Classification Module (500) for categorizing the input image into one of multiple cancer classes, and a Prediction and Result Generation Module (600) for generating the predicted class, confidence score, and diagnostic report. The system further includes a System Support Module (700) for user interaction, data management, model training, security, and cloud or edge deployment. The integrated architecture enables automated, accurate, and efficient early cancer detection and multi-class classification from medical images.
+  RUN: "The system comprises an Image Acquisition Module (100) for receiving medical images, an Image Preprocessing Module (200) for image enhancement and normalization, a CNN Feature Extraction Module (300) for extracting discriminative image features, a BiLSTM Feature Learning Module (400) for learning contextual relationships among the extracted features, a Classification Module (500) for categorizing the input image into one of multiple cancer classes, and a Prediction and Result Generation Module (600) for generating the predicted class, confidence score, and diagnostic report. The system further includes a System Support Module (700) for user interaction, data management, model training, security, and cloud or edge deployment. The integrated architecture enables automated, accurate, and efficient early cancer detection and multi-class classification from medical images." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P34 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P35 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P36 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P37 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P38 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P39 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P40 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P41 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P42 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P43 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P44 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P45 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P46 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P47 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P48 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P49 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P50 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P51 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P52 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P53 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P54 (align=JUSTIFY (3), style=Normal) ===
+TEXT: Applicant(s) Name(s):                                                                       Total number of sheets: 1
+  RUN: "Applicant(s) Name(s):                                                                       Total number of sheets: 1" | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P55 (align=JUSTIFY (3), style=Normal) ===
+TEXT:                                   								           Sheet No: 1
+  RUN: "                                  " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "	          " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " Sheet No: 1" | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P56 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P57 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P58 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+  RUN: "" | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P59 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P60 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P61 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P62 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P63 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P64 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P65 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P66 (align=JUSTIFY (3), style=Normal) ===
+TEXT: ABSTRACT OF THE INVENTION
+  RUN: "ABSTRACT OF THE INVENTION" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P67 (align=JUSTIFY (3), style=Normal) ===
+TEXT: The present invention relates to a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (BiLSTM) network. The system receives medical images from one or more imaging modalities, preprocesses the images through resizing, normalization, and noise removal, and extracts discriminative features using the CNN. The extracted features are further processed by the BiLSTM network to learn contextual relationships and improve classification performance. The refined features are classified into one of multiple cancer categories or a normal class using a classification module. The system generates a predicted cancer class, confidence score, and diagnostic report to assist healthcare professionals in clinical decision-making. The proposed invention provides improved diagnostic accuracy, reduced processing time, and automated multi-class cancer classification, making it suitable for deployment in hospitals, diagnostic laboratories, telemedicine platforms, and other healthcare environments.
+  RUN: "The present invention relates to a computer-implemented system and method for early cancer detection and multi-class cancer classification using a hybrid Convolutional Neural Network (CNN) and Bidirectional Long Short-Term Memory (BiLSTM) network. The system receives medical images from one or more imaging modalities, preprocesses the images through resizing, normalization, and noise removal, and extracts discriminative features using the CNN. The extracted features are further processed by the BiLSTM network to learn contextual relationships and improve classification performance. The refined features are classified into one of multiple cancer categories or a normal class using a classification module. The system generates a predicted cancer class, confidence score, and diagnostic report to assist healthcare professionals in clinical decision-making. The proposed invention provides improved diagnostic accuracy, reduced processing time, and automated multi-class cancer classification, making it suitable for deployment in hospitals, diagnostic laboratories, telemedicine platforms, and other healthcare environments." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P68 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P69 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P70 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P71 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P72 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P73 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P74 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P75 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P76 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P77 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P78 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P79 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P80 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P81 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P82 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P83 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P84 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P85 (align=JUSTIFY (3), style=Normal) ===
+TEXT: 
+
+=== P86 (align=JUSTIFY (3), style=Normal) ===
+TEXT: We Claim
+  RUN: "We Claim" | font=Times New Roman | size=12.0 | bold=True | italic=None
+
+=== P87 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: A computer-implemented system for early cancer detection and multi-class cancer classification, the system comprising:
+  RUN: "A " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "computer-implemented system" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " for early cancer detection and multi-class cancer classification, the system comprising:" | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P88 (align=JUSTIFY (3), style=Normal) ===
+TEXT: an image acquisition module (100) configured to receive one or more medical images from at least one medical imaging modality; 
+  RUN: "an " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "image acquisition module (100)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " configured to receive one or more medical images from at least one medical imaging modality; " | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P89 (align=JUSTIFY (3), style=Normal) ===
+TEXT: an image preprocessing module (200) configured to preprocess the received medical images by performing at least one of image resizing, normalization, noise removal, contrast enhancement, and data augmentation; 
+  RUN: "an " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "image preprocessing module (200)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " configured to " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "preprocess" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " the received medical images by performing at least one of image resizing, normalization, noise removal, contrast enhancement, and data augmentation; " | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P90 (align=JUSTIFY (3), style=Normal) ===
+TEXT: a feature extraction module (300) comprising a Convolutional Neural Network (CNN) configured to extract discriminative spatial features from the preprocessed medical images; 
+  RUN: "a " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "feature extraction module (300)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " comprising a Convolutional Neural Network (CNN) configured to extract discriminative spatial features from the preprocessed medical images; " | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P91 (align=JUSTIFY (3), style=Normal) ===
+TEXT: a feature learning module (400) comprising a Bidirectional Long Short-Term Memory (BiLSTM) network configured to learn contextual relationships among the extracted features and generate refined feature representations; 
+  RUN: "a " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "feature learning module (400)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " comprising a Bidirectional Long Short-Term Memory (BiLSTM) network configured to learn contextual relationships among the extracted features and generate refined feature representations; " | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P92 (align=JUSTIFY (3), style=Normal) ===
+TEXT: a classification module (500) configured to classify the refined feature representations into one of a plurality of cancer classes or a normal class; and 
+  RUN: "a " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "classification module (500)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " configured to classify the refined feature representations into one of a plurality of cancer classes or a normal class; and " | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P93 (align=JUSTIFY (3), style=Normal) ===
+TEXT: a prediction and result generation module (600) configured to generate a predicted cancer class, confidence score, probability values, and a diagnostic report.
+  RUN: "a" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: " " | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "prediction and result generation module (600)" | font=Times New Roman | size=12.0 | bold=True | italic=None
+  RUN: " configured to generate a predicted cancer class, confidence score, probability values, and a diagnostic report" | font=Times New Roman | size=12.0 | bold=None | italic=None
+  RUN: "." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P94 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: The system as claimed in claim 1, wherein the image preprocessing module (200) performs one or more of image resizing, noise removal, normalization, contrast enhancement, and data augmentation before feature extraction.
+  RUN: "The system as claimed in claim 1, wherein the image preprocessing module (200) performs one or more of image resizing, noise removal, normalization, contrast enhancement, and data augmentation before feature extraction." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P95 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: 
+
+=== P96 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: The system as claimed in claim 1, wherein the CNN feature extraction module (300) extracts important features from the medical images and the BiLSTM feature learning module (400) processes the extracted features to improve classification accuracy.
+  RUN: "The system as claimed in claim 1, wherein the CNN feature extraction module (300) extracts important features from the medical images and the BiLSTM feature learning module (400) processes the extracted features to improve classification accuracy." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P97 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: 
+
+=== P98 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: The system as claimed in claim 1, wherein the classification module (500) classifies the medical image into one of multiple cancer classes or a normal class and generates a confidence score along with the prediction.
+  RUN: "The system as claimed in claim 1, wherein the classification module (500) classifies the medical image into one of multiple cancer classes or a normal class and generates a confidence score along with the prediction." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P99 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: 
+
+=== P100 (align=JUSTIFY (3), style=List Paragraph) ===
+TEXT: A computer-implemented method for early cancer detection and multi-class cancer classification, comprising the steps of receiving medical images, preprocessing the images, extracting features using a CNN, learning feature relationships using a BiLSTM network, classifying the images into multiple cancer classes, and generating a diagnostic result.
+  RUN: "A computer-implemented method for early cancer detection and multi-class cancer classification, comprising the steps of receiving medical images, preprocessing the images, extracting features using a CNN, learning feature relationships using a BiLSTM network, classifying the images into multiple cancer classes, and generating a diagnostic result." | font=Times New Roman | size=12.0 | bold=None | italic=None
+
+=== P101 (align=None, style=Normal) ===
+TEXT: 
+

@@ -9,7 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Viewer3D } from "@/components/Viewer3D";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+// Same-origin Next.js proxy (/api/* -> backend) so the app works from any host.
+const API_BASE_URL = "";
 
 function VirtualLabContent() {
   const searchParams = useSearchParams();
@@ -115,6 +116,7 @@ function VirtualLabContent() {
       body.n_steps = 50;
     } else if (testToRun === "phonon") {
       endpoint = "/api/simulation/phonon-check";
+      body.apply_nac = false; // Fast Tier A MLIP phonon (seconds); NAC/DFPT is opt-in.
     } else if (testToRun === "dft") {
       endpoint = "/api/simulation/dft-calculation";
       body.fast_mode = dftFastMode;
@@ -413,24 +415,24 @@ function VirtualLabContent() {
                 <Cpu className="h-4 w-4" /> Tier C / Tier 3 Electronic Structure:
               </span>
               <span className="text-[10px] font-mono uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 px-1.5 py-0.5 rounded border border-cyan-500/30">
-                {simResult?.simulation_result?.pbe_gap_eV !== undefined ? "DFT Computed" : "Quantum ESPRESSO Ready"}
+                {simResult?.simulation_result?.pbe_gap_eV != null || simResult?.simulation_result?.is_metallic ? "DFT Computed" : "Quantum ESPRESSO Ready"}
               </span>
             </div>
 
-            {simResult?.simulation_result?.pbe_gap_eV !== undefined ? (
+            {simResult?.simulation_result?.pbe_gap_eV != null || simResult?.simulation_result?.is_metallic ? (
               <div className="space-y-2">
                 <div className="grid grid-cols-3 gap-2 text-[11px]">
                   <div className="rounded-md border border-cyan-500/20 bg-background p-2">
                     <span className="text-muted-foreground block text-[10px]">PBE Band Gap:</span>
                     <span className="font-bold text-foreground font-mono">
-                      {simResult.simulation_result.pbe_gap_eV.toFixed(2)} eV
+                      {simResult.simulation_result.pbe_gap_eV != null ? `${simResult.simulation_result.pbe_gap_eV.toFixed(2)} eV` : "Metallic (0.00 eV)"}
                     </span>
                     <span className="text-[9px] text-muted-foreground block capitalize">{simResult.simulation_result.gap_type}</span>
                   </div>
                   <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2">
                     <span className="text-muted-foreground block text-[10px]">Δ-ML High-Fid Gap:</span>
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                      {simResult.simulation_result.delta_ml_gap_eV?.toFixed(2)} eV
+                      {simResult.simulation_result.delta_ml_gap_eV != null ? `${simResult.simulation_result.delta_ml_gap_eV.toFixed(2)} eV` : "—"}
                     </span>
                     <span className="text-[9px] text-muted-foreground block font-mono">
                       [{simResult.simulation_result.delta_ml_interval_lower?.toFixed(2)}, {simResult.simulation_result.delta_ml_interval_upper?.toFixed(2)}]
@@ -719,7 +721,7 @@ function VirtualLabContent() {
                 </div>
 
                 {/* Quantum ESPRESSO Tier 3 DFT Band Gap & Electronic Structure */}
-                {simResult.simulation_result?.pbe_gap_eV !== undefined && (
+                {(simResult.simulation_result?.pbe_gap_eV != null || simResult.simulation_result?.is_metallic) && (
                   <div className="space-y-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
                     <div className="flex items-center justify-between border-b border-cyan-500/20 pb-2">
                       <span className="font-bold text-xs text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
@@ -734,7 +736,7 @@ function VirtualLabContent() {
                       <div className="rounded-lg border border-cyan-500/20 bg-background/80 p-2.5 space-y-1">
                         <span className="text-[10px] text-muted-foreground block font-medium">PBE Band Gap:</span>
                         <span className="text-base font-bold font-mono text-foreground block">
-                          {simResult.simulation_result.pbe_gap_eV.toFixed(2)} eV
+                          {simResult.simulation_result.pbe_gap_eV != null ? `${simResult.simulation_result.pbe_gap_eV.toFixed(2)} eV` : "Metallic (0.00 eV)"}
                         </span>
                         <span className="text-[9px] text-muted-foreground block capitalize">{simResult.simulation_result.gap_type} gap</span>
                       </div>
@@ -809,7 +811,7 @@ function VirtualLabContent() {
                       <div className="space-y-1 pt-1">
                         <div className="flex justify-between text-[10px] text-muted-foreground font-mono">
                           <span>Valence Band (Occupied)</span>
-                          <span className="font-bold text-emerald-500">Eg = {simResult.simulation_result.pbe_gap_eV.toFixed(2)} eV</span>
+                          <span className="font-bold text-emerald-500">Eg = {simResult.simulation_result.pbe_gap_eV != null ? simResult.simulation_result.pbe_gap_eV.toFixed(2) : "—"} eV</span>
                           <span>Conduction Band (Virtual)</span>
                         </div>
                         <div className="h-3 w-full rounded-full bg-muted/60 overflow-hidden flex">

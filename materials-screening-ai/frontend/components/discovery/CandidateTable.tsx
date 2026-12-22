@@ -53,7 +53,7 @@ export function CandidateTable({
     setDftQueuingId(cand.id);
     try {
       const res = await fetch(
-        `http://127.0.0.1:8000/api/dft/queue/${cand.id}?fast_mode=${fastMode}&kpt_dist=0.35`,
+        `/api/dft/queue/${cand.id}?fast_mode=${fastMode}&kpt_dist=0.35`,
         {
           method: "POST",
         },

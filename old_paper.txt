@@ -1,0 +1,397 @@
+     MatScreen AI: A Multi-Scale Graph Neural
+  Network Framework with Evidential Uncertainty
+Quantification and Ensemble-MLIP Cross-Validation
+
+       for Reliability-First Materials Discovery
+
+                           Matharishwa S1, Bichitra Behera2, Bharath S3, Khushi Kalpesh Joshi4
+                                  1,2,3,4Department of Computer Science and Engineering (Data Science)
+                                                 AMCEC, Bengaluru, Karnataka, India-560083
+
+   Abstract--Pre-screening candidate inorganic crystals with ma-    Density functional theory (DFT) provides the computational
+chine learning models reduces dependence on expensive den-          benchmark for formation energies and thermodynamic stabil-
+sity functional theory (DFT) simulations. However, conventional     ity. However, full electronic relaxations of complex unit cells
+graph neural networks (GNNs) typically return uncalibrated          can require hours or days of supercomputing allocation. Graph
+point predictions, offering no reliable indicator of prediction     neural networks (GNNs) trained on comprehensive databases,
+confidence or out-of-distribution failure. We present MatScreen     such as the Materials Project, have therefore become standard
+AI, an end-to-end materials screening system built around multi-    pre-filters. These models evaluate thousands of candidate
+scale representation learning, evidential uncertainty quantifi-     lattices in seconds, passing only top-ranked candidates to
+cation, and dual-potential cross-validation. The core property      DFT [1], [2].
+predictor processes periodic crystal graphs through three parallel
+message-passing branches with radial cutoffs at 4 A° , 6 A° ,          Yet, deploying point-estimate GNNs introduces an opera-
+and 8 A° , which are adaptively merged by a cross-attention         tional hazard: standard architectures rarely provide an explicit
+fusion head. The network predicts a Normal-Inverse-Gamma            signal when predictions fail. A network evaluated on an out-
+posterior to capture aleatoric and epistemic uncertainties in       of-distribution crystal composition often produces plausible-
+a single forward pass, and the resulting intervals are sub-         looking formation energies with high apparent confidence.
+sequently refined using split-conformal calibration. Candidate      In autonomous screening loops, these silent errors consume
+evaluation proceeds through a five-stage pipeline: constraint       synthesis and simulation budgets on unviable phases, and in
+parsing, scaffold-constrained generation, charge-neutrality veri-   the worst cases, lead to false discoveries.
+fication, Tier-1 GNN screening, and Tier-2 relaxation against two
+independent machine-learned interatomic potentials (CHGNet             MatScreen AI addresses this limitation by embedding
+and MACE). Candidates that exhibit relaxation-drop divergence       three complementary validation mechanisms directly into the
+beyond calibrated limits are held for mandatory DFT calculation.    screening workflow:
+On a 50,000-structure Materials Project benchmark evaluated
+under an out-of-distribution SOAP-LOCO split, the multi-scale          1) Multi-scale receptive fields. Rather than relying on
+predictor achieves 0.0641 eV/atom mean absolute error (MAE),               a single fixed interaction radius, our architecture runs
+representing a 3.05× improvement over a zero-shot ALIGNN                   three parallel NNConv [14] encoders at 4 A° , 6 A° ,
+baseline (0.1962 eV/atom). Split-conformal calibration tightens            and 8 A° cutoffs. A cross-attention module fuses these
+evidential prediction intervals from an initial 0.547 eV mean              representations, allowing the model to balance short-
+width at 99.44% empirical coverage to 0.270 eV at 89.82%                   range coordination chemistry against medium- and long-
+coverage. In a retrospective evaluation across 177 structurally            range lattice packing.
+ambiguous pairs (290 unique crystals), CHGNet and MACE
+agree within 3.2 meV/atom at the 90th percentile for 98.3% of          2) Calibrated evidential intervals. The prediction head
+structures, while an unviable candidate (MgMoF2) is flagged for            is trained with Deep Evidential Regression (DER) [4]
+DFT at 136 meV/atom disagreement. We demonstrate the full                  objectives. Each forward pass outputs the parameters
+workflow on KZrCl3, a lead-free halide perovskite candidate, and           of a Normal-Inverse-Gamma distribution, separating
+discuss the practical importance of explicitly marking unmodeled           aleatoric data noise from epistemic model uncertainty.
+physical quantities as requiring DFT.                                      We then apply split-conformal calibration on a held-
+                                                                           out set to guarantee distribution-free finite-sample error
+   Index Terms--graph neural networks, materials discovery,                coverage.
+uncertainty quantification, evidential deep learning, conformal
+prediction, machine-learned interatomic potentials, crystal prop-      3) Dual-potential cross-validation. Promoted candidates
+erty prediction                                                            undergo independent local relaxations using two dis-
+                                                                           tinct pretrained machine-learned interatomic potentials:
+                          I. INTRODUCTION                                  CHGNet [6] and MACE [7]. Because their error distri-
+                                                                           butions with respect to DFT are largely uncorrelated [8],
+   Accelerating the discovery of functional inorganic crystals,
+
+ranging from solid electrolytes to lead-free photovoltaics,
+
+relies on rapidly filtering expansive chemical search spaces.
+       divergence in their predicted relaxation energies pro-      two distinct potentials provides a powerful filter against model-
+       vides an effective, model-agnostic alert that DFT val-      specific artifacts.
+       idation is mandatory.
+                                                                      Generative pipelines and autonomous laboratories.
+   We benchmark the property predictor against MatUQ [5],          Large-scale initiatives such as GNoME [9] and the automated
+the current reference benchmark for uncertainty-aware ma-          synthesis workflows in the A-Lab [10] have underscored both
+terials GNNs under out-of-distribution conditions. Further-        the promise and the operational challenges of high-throughput
+more, we evaluate the ensemble disagreement gate across            crystal synthesis. Notably, retrospective analyses and author
+177 crystal pairs previously identified as collisions by a         corrections in automated synthesis systems emphasize that
+Weisfeiler-Lehman graph hash. Finally, we trace an end-to-end      structural triage must remain conservative [10]. While genera-
+discovery candidate, the lead-free halide perovskite KZrCl3,       tive models such as MatterGen [11] explore continuous struc-
+showing how our pipeline handles both validated estimates and      ture spaces, our current implementation focuses on scaffold-
+unmodeled physical properties. Rather than pursuing minor          constrained substitution, establishing reliable error boundaries
+benchmark gains on random splits, this work demonstrates           before expanding to unconstrained generative sampling. The
+how combining multi-scale feature extraction, calibrated inter-    Matbench Discovery benchmark [12] provides a formal frame-
+vals, and independent potential checks creates a dependable,       work for evaluating energy-above-hull predictions, guiding our
+production-ready screening system.                                 future validation roadmap.
+
+                         II. RELATED WORK                                                  III. METHODOLOGY
+
+   Crystal property GNNs. Graph neural networks represent          A. Problem Formulation
+periodic crystal structures by treating atoms as nodes and in-
+teratomic bonds as edges across periodic boundary conditions.         Given a candidate crystal structure represented as a periodic
+CGCNN [1] introduced this formulation by mapping pairwise          graph G = (V, E) with atomic species and fractional coordi-
+distances into radial basis edge features. ALIGNN [2] ex-          nates, the base task is to predict a scalar target property y (in
+panded upon CGCNN by computing line graphs that explicitly         this work, formation energy per atom, eV/atom) together with
+encode three-body bond angles, establishing a high benchmark       a calibrated uncertainty interval, rather than an isolated point
+for formation energy estimation. ComFormer [3] incorporated        prediction y^. The system must also determine whether a can-
+transformer-based lattice-invariant attention over single crystal  didate is structurally distinct from known database entries and
+graphs. In contrast to single-graph transformers, our approach     identify when its own energy predictions require independent
+processes multiple graph radius cutoffs through parallel en-       physical verification.
+coders and merges them with cross-attention, pairing this
+multi-scale topology with evidential uncertainty estimation.       B. Multi-Scale Graph Neural Network Architecture
+
+   Uncertainty quantification in materials modeling. Esti-            The backbone, designated crystal_gnn, comprises three
+mating prediction confidence usually requires deep ensembles       parallel encoder branches. Each branch is an NNConv-
+or Monte Carlo dropout, both of which increase inference           style [14] message-passing network operating on the same
+latency. Deep Evidential Regression (DER) [4] avoids this          crystal graph, but constructed with distinct interaction cutoffs:
+overhead by learning the hyperparameters of a Normal-              4 A° , 6 A° , and 8 A° . Figure 1 illustrates the overall computa-
+Inverse-Gamma prior over target variables in a single forward      tional flow.
+pass, decomposing uncertainty into aleatoric and epistemic
+components. The MatUQ benchmark [5] established an out-               This design reflects physical considerations across different
+of-distribution evaluation protocol for materials GNNs us-         interaction scales. Local bonding environments are captured
+ing SOAP-based leave-one-cluster-out (SOAP-LOCO) cross-            effectively by a tight 4 A° radius, avoiding noise from dis-
+validation. We adopt the SOAP-LOCO framework here. It              tant coordination shells. In contrast, medium- and long-range
+provides a more realistic assessment of model generalization       electrostatic or elastic packing effects require wider 6 A° and
+on unseen chemical spaces than standard random splits, which       8 A° cutoffs. Rather than enforcing a single interaction radius
+often report unrealistically optimistic mean absolute errors       across all crystal systems, our network learns to balance these
+below 0.03 eV/atom on benchmark leaderboards.                      three spatial scales dynamically.
+
+   Validation with machine-learned interatomic potentials.            The branch representations are fused by a ScaleFusion-
+Universal machine-learned interatomic potentials (MLIPs),          Attention module. This cross-attention layer learns structure-
+such as CHGNet [6] and MACE [7], enable fast structural            dependent weighting coefficients across the short-, medium-
+relaxation across diverse chemistries. Recent analyses high-       , and long-range embeddings prior to global graph pooling.
+light that individual MLIPs can exhibit systematic blind spots;    Unlike simple vector concatenation, the attention weights
+relying on a single potential to judge thermodynamic stability     indicate how much the model relies on local versus extended
+can miss over 90% of true DFT-stable crystals on compre-           coordination features for any given structure.
+hensive benchmarks [8]. However, because differing MLIP
+architectures make substantially uncorrelated errors relative to      We treat this multi-scale formulation as an empirical archi-
+DFT (r  0.13) [8], requiring concordant predictions between        tectural principle, supported by the comparative benchmark
+                                                                   results presented in Section V.
+             Crystal graph                                                      Coverage (%)           99.44  89.82  0.6
+                  input                                                                                                                                                                  Mean interval width (eV/atom)100
+
+                                                                                 50                                  0.4
+
+ NNConv               NNConv            NNConv                                     0                                 0.2
+4 A° branch          6 A° branch       8 A° branch                                                   Raw DER
+
+              ScaleFusionAttention                                                                                                         0
+             (cross-attention fusion)                                                                         Conformal
+
+                DERHead                                                         Fig. 2. Coverage and width trade-off before and after split-conformal
+             (NIG posterior)                                                    calibration. Raw evidential intervals are conservative (99.44% coverage,
+                                                                                0.547 eV mean width); conformal calibration (q^ = 0.4954) tightens intervals
+                                                                                to 0.270 eV mean width at 89.82% coverage.
+
+                                 Split-conformal                                energy < -1.5 eV/atom") is parsed into target compositional
+                           calibration (q^ = 0.4954)                            limits and structural constraints. Candidate lattices are gener-
+                                                                                ated by substituting allowed elements into reference structural
+                             Calibrated prediction                              scaffolds. Each candidate must first pass a charge-neutrality
+                                     + interval                                 gate based on pymatgen oxidation-state rules before GNN
+                                                                                inference begins.
+Fig. 1. MatScreen AI system architecture. Three NNConv branches at
+4/6/8 A° cutoffs are fused by cross-attention (ScaleFusionAttention) before an     Surviving candidates proceed to Tier-1 screening, where
+evidential (DER) head produces a Normal-Inverse-Gamma posterior, which is       the multi-scale GNN computes predicted formation energies
+sharpened by split-conformal calibration.                                       alongside calibrated uncertainty intervals. Based on these in-
+                                                                                tervals, an orchestrator classifies candidates into three actions:
+C. Evidential Uncertainty Quantification                                        Promote (advance to Tier 2), Hold (marginal stability with
+                                                                                wide uncertainty, requiring manual review), or Excluded (con-
+   The fused graph embedding passes to a DERHead, which                         fidently above energy thresholds). This interval-based routing
+outputs the four parameters (, , , ) defining a Normal-                         prevents uncertain borderline materials from being discarded
+Inverse-Gamma (NIG) distribution [4]. The predictive mean is                    or advanced prematurely.
+, while the predictive variance decomposes into an aleatoric
+component /( - 1) and an epistemic component /(( -                                 Before advancing to Tier-2 validation, candidate novelty is
+1)). This yields a direct estimate of both measurement noise                    verified using a Weisfeiler-Lehman (WL) graph hash matched
+and model uncertainty in a single forward pass, bypassing the                   against the reference database. We systematically charac-
+computational overhead of ensembles or test-time sampling.                      terized the hash collision behavior across 50,000 Materials
+Training minimizes the DER negative log-likelihood loss com-                    Project entries. The empirical collision rate declines from
+bined with an evidence regularizer that penalizes overconfident                 0.58% at a 2.0 A° hash cutoff to 0.01% at 4.0 A° (Figure 4).
+predictions on high-residual samples.                                           Comparing colliding pairs against the Materials Project API
+                                                                                confirmed that residual collisions at 4.0 A° represent symmetry-
+D. Split-Conformal Calibration                                                  equivalent configurations or duplicate entries rather than hash-
+                                                                                ing failures.
+   Raw evidential intervals often exhibit miscalibration de-
+pending on dataset scale and training dynamics. On our held-                    F. Ensemble-MLIP Disagreement Gate
+out calibration partition, raw DER intervals provide 99.44%
+empirical coverage, but at an overly wide mean interval                            Candidates clearing Tier-1 screening are independently re-
+of 0.547 eV/atom. To sharpen these estimates for decision                       laxed using two pretrained universal interatomic potentials:
+support, we apply split-conformal calibration [16]. Using non-                  CHGNet [6] and MACE [7], orchestrated through the Atomic
+conformity scores computed on the held-out calibration set,                     Simulation Environment (ASE). This dual-potential archi-
+we determine a scaling factor q^ such that the scaled intervals                 tecture exploits the low pairwise error correlation between
+satisfy finite-sample coverage guarantees. Setting q^ = 0.4954                  distinct MLIP models (r  0.13) [8]. When two independent
+achieves 89.82% empirical coverage while narrowing the                          potentials agree on a relaxed state, confidence in the prediction
+mean interval width to 0.270 eV/atom. This trade-off between                    increases substantially without invoking DFT.
+interval width and coverage is illustrated in Figure 2.
+                                                                                   During development, we identified an important reference
+E. Discovery Pipeline                                                           artifact: CHGNet and MACE apply distinct internal zero-
+                                                                                point energy conventions. Directly comparing their raw total
+   Figure 3 illustrates the five-stage discovery pipeline. A user               energies reveals an artificial offset of 0.28­0.40 eV/atom that
+constraint (such as "lead-free halide perovskite, formation                     does not reflect physical disagreement. We eliminate this
+Constraint                                                                                            0.6          measured (50k MP structures)
+ parsing
+                                                                                  Collision rate (%)
+                                                                                                      0.4
+
+Scaffold-specific                                                                                     0.2
+   generation
+                                                                                                      0
+                                                                                                           2  2.5  3                     3.5  4
+
+                                                                                                                   WL hash radius (A° )
+
+Charge-neutrality  fail: reject                                                   Fig. 4. Weisfeiler-Lehman graph-hash collision rate as a function of hash
+        gate                                                                      radius, measured across 50,000 Materials Project structures.
+
+Tier-1 GNN                                                                         0.30 A° yields moderate agreement; exceeding either limit
+ screening                                                                        flags the structure as requires independent validation, with-
+                                                                                  holding it until DFT confirmation.
+  Orchestrator:    hold / excluded
+Promote / Hold /                                                                                      IV. EXPERIMENTAL SETUP
+
+    Excluded                                                                      A. Dataset and Split Protocol
+
+Tier-2: CHGNet +                                                                     The property predictor was trained and evaluated on a
+MACE relaxation                                                                   50,000-crystal subset from the Materials Project. Following the
+                                                                                  MatUQ methodology [5], evaluation uses a SOAP-based leave-
+     Ensemble      disagree: hold for DFT                                         one-cluster-out (SOAP-LOCO) protocol. Crystals are clus-
+disagreement gate                                                                 tered according to their Smooth Overlap of Atomic Positions
+                                                                                  (SOAP) descriptors, and entire clusters are held out during
+               Promoted                                                           training. This creates an out-of-distribution evaluation split that
+               candidate                                                          tests chemical generalization far more rigorously than random
+                                                                                  i.i.d. splits.
+Fig. 3. Discovery pipeline: constraint parsing through Tier-2 ensemble-MLIP
+validation. The disagreement gate (Section III-F) is the final checkpoint before  B. Baselines
+a candidate is reported.
+                                                                                     We compare our model against ALIGNN [2], evaluated
+baseline disparity by evaluating the per-model relaxation drop,                   zero-shot on the exact same SOAP-LOCO test split. We also
+defined as Ei = Erelaxed,i-Einitial,i. Differencing these drops,                  benchmark against published MatUQ results, where ALIGNN
+|ECHGNet - EMACE|, cancels the arbitrary reference offset.                        attained 0.046 eV/atom MAE on a dedicated perovskite sub-
+All disagreement metrics reported herein use this relaxation-                     set [5]. We present our zero-shot ALIGNN evaluation and
+drop difference.                                                                  the MatUQ literature figure side-by-side to provide complete
+                                                                                  context while distinguishing dataset variations.
+   We also compute the root-mean-square deviation (RMSD)
+between the two relaxed atomic configurations as a geo-                           C. Ensemble Validation Campaign
+metric check. The decision thresholds are defined as fol-
+lows:   0.03 eV/atom with RMSD  0.10 A° yields                                       To assess the disagreement gate independently of candidate
+high confidence agreement;   0.08 eV/atom with RMSD                               generation, we executed a retrospective validation campaign
+                                                                                  using CHGNet and MACE over 177 crystal pairs previously
+                                                                                  flagged as WL-hash collisions (representing 290 unique struc-
+                                                                                  tures). This set contains a balanced distribution of identical
+                                                                                  lattices and distinct polymorphs. The total wall-clock runtime
+                                                                                  for the entire 177-pair evaluation was 505.6 s.
+
+                                                                                                                V. RESULTS
+
+                                                                                  A. Property Prediction Accuracy
+
+                                                                                     On the SOAP-LOCO out-of-distribution test split, our multi-
+                                                                                  scale GNN achieves an MAE of 0.0641 eV/atom. In compar-
+                                                                                  ison, zero-shot ALIGNN on the identical test split records an
+                                                                                  MAE of 0.1962 eV/atom, reflecting a 3.05× error reduction
+                                                                                  for our architecture (Figure 5). When contextualized against
+                                                                                  the MatUQ-reported ALIGNN baseline of 0.046 eV/atom
+0.2                      0.2                                                                                         TABLE I
+                                                                             CHGNET+MACE ENSEMBLE VALIDATION CAMPAIGN, 177 STRUCTURE
+                                                                             PAIRS (290 UNIQUE STRUCTURES), RELAXATION-DROP DISAGREEMENT
+
+                                                                                                                     METRIC.
+MAE (eV/atom)0.15
+                                                                                                                      Relaxation-drop disagreement (meV/atom)
+       0.1  6.41 · 10-2                   4.6 · 10-2                                                                                                           Outcome                          Count  Percentage
+5 · 10-2
+                                                                                                                                                               High-confidence agreement         174     98.3%
+                                                                                                                                                               Moderate agreement                 3       1.7%
+                                                                                                                                                               Requires independent validation    0       0.0%
+
+0           A7 (ours) ALIGNN (zero-shot)  ALIGNN (MatUQ)
+
+Fig. 5. Formation-energy MAE (eV/atom, lower is better) under the SOAP-                                                                                            Statistic        Disagreement (meV/atom)
+LOCO out-of-distribution protocol. "ALIGNN (MatUQ)" is reported on a
+different, smaller perovskite-only dataset and is shown for context, not as                                                                                        Mean                           1.5
+a direct head-to-head comparison.                                                                                                                                  Median                         0.5
+                                                                                                                                                                   90th percentile                3.2
+                                                                                                                                                                   Maximum                       26.2
+
+(trained on a narrower perovskite-only dataset), our model re-                                                                                                 80
+mains competitive while generalizing across a broader 50,000-                                                                                                                              moderate-agreement threshold (80)
+crystal chemical distribution.
+                                                                                                                                                               60
+B. Uncertainty Calibration
+                                                                                                                                                               40
+   Conformal calibration narrows the mean prediction inter-                                                                                                                                                                          26.2
+val width by 50.6%, dropping from 0.547 eV to 0.270 eV
+while maintaining 89.82% empirical coverage (compared                                                                                                          20
+to 99.44% for uncalibrated evidential bounds). For high-
+throughput screening applications, this reduction in interval                                                                                                      0.5              1.5         3.2
+width provides actionable confidence bounds without exces-
+sive conservatism.                                                                                                                                             0
+
+                                                                                                                                                                   Median           Mean        P90    Max
+
+                                                                             Fig. 6. Relaxation-drop disagreement percentile summary across the 177-pair
+                                                                             ensemble validation campaign. The dashed line marks the moderate-agreement
+                                                                             threshold (80 meV/atom); no campaign statistic approaches it.
+
+C. Novelty Detection                                                         requires independent validation flag. A separate RMSD val-
+
+   The WL-hash collision curve in Figure 4 verifies that a                   idation supported these observations: structurally consistent
+4.0 A° interaction radius constrains residual hash collisions to             lattices maintained RMSD values below 0.0070 A° , whereas
+0.01% across 50,000 reference crystals. Detailed coordinate
+inspections of colliding pairs via the Materials Project API                 distorted configurations (such as K8S20 and Ce4Mg2) pro-
+verified that these occurrences stem from symmetry-equivalent                duced RMSD values between 0.10 and 0.13 A° .
+representations or identical database duplicates.
+
+D. Ensemble-Disagreement Validation Campaign                                 E. Case Study: KZrCl3
+
+   Table I details the results of the retrospective 177-pair vali-              The highest-ranked discovery candidate from our pipeline
+dation campaign. Of the 177 pairs, 174 (98.3%) were catego-                  is KZrCl3, an earth-abundant, lead-free halide perovskite. The
+rized as high confidence agreement, while 3 pairs (1.7%) met                 estimated raw material cost is $13.63/kg, with a predicted
+moderate agreement. None of the pairs required independent                   formation energy of -2.088 eV/atom. The structure was con-
+validation, reflecting their prior survival through an initial               firmed charge-neutral by the oxidation-state gate and showed
+CHGNet-based screening pass. The disagreement distribution                   high-confidence agreement between CHGNet and MACE dur-
+is narrow: mean disagreement is 1.5 meV/atom, the median is                  ing Tier-2 relaxation (Table II).
+0.5 meV/atom, the 90th percentile is 3.2 meV/atom, and the
+maximum observed divergence is 26.2 meV/atom (Figure 6).                        In keeping with our operational discipline, secondary elec-
+                                                                             tronic properties for this candidate (including band gap, di-
+   To confirm that the gate discriminates against unviable                   electric response, and charge carrier mobility) are explicitly
+materials rather than universally passing candidates, we                     marked in system outputs as "requires DFT" rather than
+evaluated four newly generated compositions (Table II).                      estimated using unvalidated surrogate models. An earlier pro-
+KZrCl3 and LiCrO2 showed high-confidence agreement                           totype that assigned fixed default band gap values was depre-
+(0.0000 eV/0.0000 A° and 0.0158 eV/0.0022 A° , respectively).                cated for this reason. Ongoing work focuses on integrating a
+KMnF2 exhibited moderate agreement (0.0504 eV/0.0070 A° ).                   dedicated, calibrated band-gap predictor (such as MEGNet) as
+In contrast, MgMoF2 showed a severe relaxation-drop dif-                     a secondary pre-filter prior to full DFT execution (PBE and
+ference of 0.1360 eV/atom (136 meV/atom), roughly five                       HSE06).
+times the 90th-percentile campaign baseline, triggering the
+                                      TABLE II                    rating continuous crystal generation models, such as CDVAE,
+ENSEMBLE DISAGREEMENT GATE: DISCRIMINATING-POWER TEST ON          with full reporting of standard stability metrics.
+
+                           GENERATED CANDIDATES.                                          ACKNOWLEDGMENT
+
+Candidate  E (eV/atom)  RMSD (A° )  Outcome                          This work was carried out as part of an independent re-
+                                                                  search and development project at AMC Engineering College,
+KZrCl3          0.0000    0.0000    High confidence               affiliated with Visvesvaraya Technological University (VTU),
+LiCrO2          0.0158    0.0022    High confidence               Bengaluru, India.
+KMnF2           0.0504    0.0070    Moderate (flagged)
+MgMoF2          0.1360    0.0026    Requires DFT
+
+               VI. DISCUSSION AND LIMITATIONS                                                  REFERENCES
+
+   Transparency in materials screening. An effective screen-       [1] T. Xie and J. C. Grossman, "Crystal graph convolutional neural networks
+ing pipeline must balance throughput against reliability. Mis-          for an accurate and interpretable prediction of material properties," Phys.
+leading confidence scores waste downstream experimental                 Rev. Lett., vol. 120, no. 14, p. 145301, 2018.
+and computational resources. The operational checks detailed
+in this work, such as detecting the baseline energy offset         [2] K. Choudhary and B. DeCost, "Atomistic line graph neural network for
+between potentials and replacing unvalidated default values             improved materials property predictions," npj Comput. Mater., vol. 7,
+with explicit DFT requirements, highlight the necessity of              no. 1, p. 185, 2021.
+active defensive engineering in automated materials discovery.
+                                                                   [3] "ComFormer: Complete and efficient graph transformers for crystal ma-
+   Limitations. Several limitations warrant discussion. First,          terial property prediction," in Proc. Int. Conf. Learning Representations
+formation energy per atom provides an incomplete metric                 (ICLR), 2024.
+of synthesizability; computing energy above the convex hull
+(eabove hull) against reference phase diagrams is necessary        [4] A. Amini, W. Schwarting, A. Soleimany, and D. Rus, "Deep evidential
+for rigorous thermodynamic stability analysis. Aligning with            regression," in Advances in Neural Information Processing Systems
+benchmarks such as Matbench Discovery (top F1 score of                  (NeurIPS), vol. 33, 2020.
+0.931 [12]) is our immediate technical priority. Second, candi-
+date generation currently relies on predefined crystal scaffolds   [5] L. Tan, P. Chen, M. Liu, X. Wang, J. Cen, and Q. Zou, "Benchmarking
+rather than unconstrained structure generation (such as Mat-            GNNs for OOD materials property prediction with uncertainty quantifi-
+terGen [11]). Evaluating Stable, Unique, and Novel (S.U.N.)             cation," arXiv:2511.11697, 2025.
+rates under generative workflows remains future work. Third,
+while KZrCl3 exhibits strong consistency across CHGNet and         [6] B. Deng, P. Zhong, K. Jun, J. Riebesell, K. Han, C. J. Bartel, and G.
+MACE, first-principles DFT confirmation is still underway;              Ceder, "CHGNet as a pretrained universal neural network potential for
+computational resources were prioritized toward validating              charge-informed atomistic modelling," Nat. Mach. Intell., vol. 5, pp.
+the ensemble disagreement gate across benchmark structures.             1031­1041, 2023.
+Fourth, the current architecture operates in an open-loop
+configuration, lacking automated model retraining from newly       [7] I. Batatia, D. P. Kova´cs, G. N. C. Simm, C. Ortner, and G. Csa´nyi,
+validated DFT outcomes. Finally, our multi-scale interaction            "MACE: Higher order equivariant message passing neural networks
+cutoffs are treated as empirical architectural enhancements             for fast and accurate force fields," in Advances in Neural Information
+rather than analytically proven optimal radii.                          Processing Systems (NeurIPS), vol. 35, pp. 11423­11436, 2022.
+
+            VII. CONCLUSION AND FUTURE WORK                        [8] A. Basu and P. Chakraborty, "Proof-carrying materials: Falsifi-
+                                                                        able safety certificates for machine-learned interatomic potentials,"
+   MatScreen AI provides a structured, reliability-oriented             arXiv:2603.12183, 2026.
+framework for materials property prediction and crystal
+screening. Combining multi-scale message-passing branches          [9] A. Merchant, S. Batzner, S. S. Schoenholz, M. Aykol, G. Cheon, and
+with cross-attention fusion achieves 0.0641 eV/atom MAE on              E. D. Cubuk, "Scaling deep learning for materials discovery," Nature,
+an out-of-distribution SOAP-LOCO split, outperforming zero-             vol. 624, pp. 80­85, 2023.
+shot ALIGNN by 3.05×. Split-conformal calibration refines
+evidential prediction bounds into actionable intervals, and the   [10] N. J. Szymanski et al., "An autonomous laboratory for the accelerated
+dual-potential CHGNet+MACE relaxation gate successfully                 synthesis of novel materials," Nature, vol. 624, pp. 86­91, 2023.
+isolates unviable candidates, such as MgMoF2, prior to DFT
+investment.                                                       [11] C. Zeni et al., "A generative model for inorganic materials design,"
+                                                                        Nature, vol. 639, pp. 624­632, 2025.
+   Future milestones include: integrating convex hull thermo-
+dynamic stability calculations; deploying calibrated secondary    [12] J. Riebesell et al., "A framework to evaluate machine learning crystal
+estimators for electronic band gaps; closing the active-learning        stability predictions," Nat. Mach. Intell., vol. 7, pp. 836­847, 2025.
+feedback loop for continuous model retraining; and incorpo-
+                                                                  [13] A. Dunn, Q. Wang, A. Ganose, D. Dopp, and A. Jain, "Benchmarking
+                                                                        materials property prediction methods: The Matbench test set and
+                                                                        Automatminer reference algorithm," npj Comput. Mater., vol. 6, p. 138,
+                                                                        2020.
+
+                                                                  [14] J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals, and G. E. Dahl,
+                                                                        "Neural message passing for quantum chemistry," in Proc. Int. Conf.
+                                                                        Machine Learning (ICML), 2017.
+
+                                                                  [15] C. Chen and S. P. Ong, "A universal graph deep learning interatomic
+                                                                        potential for the periodic table," Nat. Comput. Sci., vol. 2, pp. 718­728,
+                                                                        2022.
+
+                                                                  [16] G. Shafer and V. Vovk, "A tutorial on conformal prediction," J. Mach.
+                                                                        Learn. Res., vol. 9, pp. 371­421, 2008.
+
+                                                                  [17] K. Deb, A. Pratap, S. Agarwal, and T. Meyarivan, "A fast and elitist
+                                                                        multiobjective genetic algorithm: NSGA-II," IEEE Trans. Evol. Comput.,
+                                                                        vol. 6, no. 2, pp. 182­197, 2002.
+

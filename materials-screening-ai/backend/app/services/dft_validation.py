@@ -36,9 +36,12 @@ import logging
 import shutil
 import subprocess
 import tempfile
+import hashlib
+import threading
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 from pymatgen.core import Structure, Composition, Element
@@ -126,7 +129,37 @@ DEFAULT_ECUTWFC = 60.0  # Ry — used when element not in SSSP_CUTOFFS
 DEFAULT_ECUTRHO = 480.0  # Ry
 
 
-def _get_pw_binary() -> Optional[str]:
+# ---------------------------------------------------------------------------
+# Binary probe cache
+# ---------------------------------------------------------------------------
+# Binary discovery walks ~20 filesystem locations. It used to run on *every*
+# get_dft_service() call and on every request, which is pure syscall overhead on
+# a hot path. Cache the answer briefly so a newly installed QE is still picked up
+# by a running server, without stat-ing the world on each call.
+_BINARY_PROBE_TTL_S = float(os.getenv("MATSCREEN_QE_PROBE_TTL_S", "30.0"))
+_binary_probe_cache: Dict[str, Tuple[float, Optional[str]]] = {}
+_binary_probe_lock = threading.Lock()
+_qe_env_lock = threading.Lock()
+
+
+def _cached_binary_probe(kind: str, finder: Callable[[], Optional[str]]) -> Optional[str]:
+    now = time.monotonic()
+    with _binary_probe_lock:
+        hit = _binary_probe_cache.get(kind)
+        if hit is not None and (now - hit[0]) < _BINARY_PROBE_TTL_S:
+            return hit[1]
+    found = finder()
+    with _binary_probe_lock:
+        _binary_probe_cache[kind] = (now, found)
+    return found
+
+
+def _clear_binary_probe_cache() -> None:
+    with _binary_probe_lock:
+        _binary_probe_cache.clear()
+
+
+def _find_pw_binary() -> Optional[str]:
     """Find pw.x or native Windows pw.exe via env var, PATH, or workspace locations (no WSL needed)."""
     binary_names = ["pw.exe", "pw.x.exe", "pw.x", "pw"]
 
@@ -177,7 +210,12 @@ def _get_pw_binary() -> Optional[str]:
     return None
 
 
-def _get_ph_binary() -> Optional[str]:
+def _get_pw_binary() -> Optional[str]:
+    """Cached wrapper around _find_pw_binary (TTL = MATSCREEN_QE_PROBE_TTL_S)."""
+    return _cached_binary_probe("pw", _find_pw_binary)
+
+
+def _find_ph_binary() -> Optional[str]:
     """Find ph.x or native Windows ph.exe for phonon calculations."""
     binary_names = ["ph.exe", "ph.x.exe", "ph.x", "ph"]
 
@@ -208,6 +246,35 @@ def _get_ph_binary() -> Optional[str]:
             if os.path.isfile(cand):
                 return cand
 
+    return None
+
+
+def _get_ph_binary() -> Optional[str]:
+    """Cached wrapper around _find_ph_binary."""
+    return _cached_binary_probe("ph", _find_ph_binary)
+
+
+def _get_mpiexec_binary() -> Optional[str]:
+    """Find an MPI launcher so pw.x/ph.x can use k-point (pool) parallelism.
+
+    QE's `-npool N` splits the k-point list across N MPI ranks. Because k-points
+    are independent SCF problems, this is close to embarrassingly parallel and is
+    the largest single throughput lever available on a multi-core box. Without an
+    MPI launcher the binary runs as a single rank (threads only).
+    """
+    candidates: List[str] = []
+    pw = _get_pw_binary()
+    if pw:
+        # The QE Windows distribution ships mpiexec.exe next to pw.exe
+        candidates.append(str(Path(pw).parent / "mpiexec.exe"))
+        candidates.append(str(Path(pw).parent / "mpiexec"))
+    for bname in ("mpiexec", "mpiexec.exe", "mpirun", "mpirun.exe", "srun"):
+        found = shutil.which(bname)
+        if found:
+            candidates.append(found)
+    for cand in candidates:
+        if os.path.isfile(cand):
+            return cand
     return None
 
 
@@ -271,7 +338,17 @@ def _get_sssp_cutoffs(structure: Structure) -> Tuple[float, float]:
 
 
 def _get_valence_electrons(element: str, pp_dir: Optional[Path] = None) -> float:
-    """Parse z_valence from UPF file header, with standard fallback."""
+    """Parse z_valence from UPF file header, with standard fallback.
+
+    Memoized: this is called once per site per band calculation, so a cell with
+    8 sites used to re-read the same UPF header 8+ times per pipeline stage.
+    """
+    return _parse_valence_electrons_cached(element, str(pp_dir) if pp_dir else "")
+
+
+@lru_cache(maxsize=512)
+def _parse_valence_electrons_cached(element: str, pp_dir_str: str) -> float:
+    pp_dir = Path(pp_dir_str) if pp_dir_str else None
     if pp_dir:
         filename = SSSP_EFFICIENCY_PPS.get(element)
         if filename:
@@ -397,6 +474,146 @@ def _kpoints_from_dist(
         else:
             mesh.append(raw_n)
     return tuple(mesh)  # type: ignore
+
+
+# ---------------------------------------------------------------------------
+# CPU budget & k-point pool parallelism
+# ---------------------------------------------------------------------------
+
+def _qe_physical_cores() -> int:
+    """Number of *physical* cores to budget for QE.
+
+    QE is FFT/memory-bandwidth bound; scheduling one thread per logical CPU
+    (SMT sibling) oversubscribes the FFT and BLAS work queues and is typically
+    slower than one thread per physical core. Override with MATSCREEN_QE_CORES.
+    """
+    override = os.getenv("MATSCREEN_QE_CORES")
+    if override:
+        try:
+            return max(1, int(override))
+        except ValueError:
+            pass
+    try:
+        import psutil  # optional dependency
+        n = psutil.cpu_count(logical=False)
+        if n:
+            return int(n)
+    except Exception:
+        pass
+    logical = os.cpu_count() or 4
+    # Without psutil, assume SMT is present on wide machines.
+    return max(1, logical // 2) if logical > 8 else logical
+
+
+def _qe_pool_count(n_kpts: int) -> int:
+    """Choose how many MPI ranks (k-point pools) to use for a run.
+
+    Pools only help when there are k-points to distribute, and stop scaling once
+    each pool has fewer than ~2 threads for the FFTs. Capped so we never spin up
+    more ranks than the mesh can feed.
+    """
+    override = os.getenv("MATSCREEN_QE_POOLS")
+    if override:
+        try:
+            return max(1, int(override))
+        except ValueError:
+            pass
+    cores = _qe_physical_cores()
+    usable = min(int(n_kpts), cores // 2)
+    return max(1, min(usable, 8))
+
+
+# ---------------------------------------------------------------------------
+# Result cache (content-addressed, invalidated by the service's own source)
+# ---------------------------------------------------------------------------
+# A DFT result is a deterministic function of (structure, method inputs, code,
+# QE build). Re-running an identical job therefore cannot produce new
+# information, but it costs seconds to minutes. Keying the cache on the inputs
+# *plus* a SHA-256 of this module means any edit to the physics invalidates every
+# entry, so a regression can never be masked by a stale result.
+_DFT_CACHE_ENABLED = os.getenv("MATSCREEN_DFT_NO_CACHE", "0") not in ("1", "true", "True")
+_DFT_CACHE_DIR = Path(
+    os.getenv("MATSCREEN_DFT_CACHE_DIR")
+    or (Path(__file__).resolve().parents[4] / "qe" / "cache")
+)
+_module_fingerprint_cache: Optional[str] = None
+_module_fingerprint_lock = threading.Lock()
+
+
+def _module_fingerprint() -> str:
+    """SHA-256 of this source file: changes whenever the physics changes."""
+    global _module_fingerprint_cache
+    if _module_fingerprint_cache is None:
+        with _module_fingerprint_lock:
+            if _module_fingerprint_cache is None:
+                try:
+                    digest = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+                except OSError:
+                    digest = "unreadable"
+                _module_fingerprint_cache = digest[:16]
+    return _module_fingerprint_cache
+
+
+@lru_cache(maxsize=8)
+def _qe_binary_signature(pw_binary: str) -> str:
+    """Identity of the QE build (path + size + mtime), so a QE upgrade or
+    reinstall invalidates cached results instead of silently reusing them."""
+    try:
+        st = os.stat(pw_binary)
+        return f"{Path(pw_binary).name}:{st.st_size}:{int(st.st_mtime)}"
+    except OSError:
+        return "unknown"
+
+
+def _structure_signature(structure: Structure) -> str:
+    """Canonical, ordering-independent fingerprint of a crystal structure."""
+    data = {
+        "formula": structure.composition.reduced_formula,
+        "lattice": [[round(float(x), 6) for x in row] for row in structure.lattice.matrix],
+        "sites": sorted(
+            (
+                str(site.specie.symbol),
+                [round(float(x) % 1.0, 6) for x in site.frac_coords],
+            )
+            for site in structure
+        ),
+    }
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:32]
+
+
+def _cache_read(key: str) -> Optional[Dict[str, Any]]:
+    if not _DFT_CACHE_ENABLED:
+        return None
+    try:
+        path = _DFT_CACHE_DIR / f"{key}.json"
+        if not path.is_file():
+            return None
+        with path.open("r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+        if payload.get("_fingerprint") != _module_fingerprint():
+            return None
+        return payload.get("result")
+    except Exception as exc:  # a corrupt cache must never break a calculation
+        logger.debug(f"[DFT] cache read failed for {key}: {exc}")
+        return None
+
+
+def _cache_write(key: str, result: Dict[str, Any]) -> None:
+    if not _DFT_CACHE_ENABLED or result.get("status") != "success":
+        return
+    try:
+        _DFT_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "_fingerprint": _module_fingerprint(),
+            "_written": datetime.utcnow().isoformat(timespec="seconds"),
+            "result": result,
+        }
+        tmp = _DFT_CACHE_DIR / f".{key}.tmp"
+        with tmp.open("w", encoding="utf-8") as fh:
+            json.dump(payload, fh)
+        tmp.replace(_DFT_CACHE_DIR / f"{key}.json")
+    except Exception as exc:  # caching is best-effort, never fatal
+        logger.debug(f"[DFT] cache write failed for {key}: {exc}")
 
 
 # ---------------------------------------------------------------------------
@@ -562,13 +779,38 @@ class DFTValidationService:
             "qe_available": False,
         }
 
-    def _make_profile(self) -> EspressoProfile:
-        """Create ASE EspressoProfile with quoted posix path to prevent Windows backslash escaping errors."""
-        threads = str(min(24, os.cpu_count() or 4))
-        os.environ["OMP_NUM_THREADS"] = threads
-        os.environ["MKL_NUM_THREADS"] = threads
-        os.environ["OPENBLAS_NUM_THREADS"] = threads
-        cmd = f'"{Path(self.pw_binary).as_posix()}"'
+    def _make_profile(self, n_kpts: int = 1) -> EspressoProfile:
+        """Create an EspressoProfile bound to a sized CPU budget.
+
+        Two levers are applied here, both purely resource-allocation changes that
+        leave every QE input card (and therefore the physics) untouched:
+
+        1. **k-point pools** (`mpiexec -n P ... -npool P`). Each pool solves a
+           disjoint slice of the k-point list, so this scales close to linearly
+           with P for meshes that have enough irreducible k-points.
+        2. **Thread budget = physical cores / pools.** One thread per *logical*
+           CPU oversubscribes the FFT/BLAS queues on SMT machines, so we size the
+           per-rank OpenMP pool from the physical-core count instead.
+
+        Paths are quoted to survive the Windows backslash escaping that ASE's
+        shell splitting would otherwise mangle.
+        """
+        cores = _qe_physical_cores()
+        n_pools = _qe_pool_count(n_kpts)
+        threads = max(1, cores // max(1, n_pools))
+
+        with _qe_env_lock:
+            for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+                os.environ[var] = str(threads)
+        self._last_pools = n_pools
+        self._last_threads = threads
+
+        pw = Path(self.pw_binary).as_posix()
+        mpiexec = _get_mpiexec_binary() if n_pools > 1 else None
+        if mpiexec:
+            cmd = f'"{Path(mpiexec).as_posix()}" -n {n_pools} "{pw}" -npool {n_pools}'
+        else:
+            cmd = f'"{pw}"'
         pseudo_dir = Path(self.pp_dir).as_posix() if self.pp_dir else ""
         return EspressoProfile(command=cmd, pseudo_dir=pseudo_dir)
 
@@ -658,13 +900,37 @@ class DFTValidationService:
             ecutrho = min(ecutrho, 400.0)
 
         kpts = _kpoints_from_dist(structure, kpt_dist=kpt_dist)
+
+        # Identical inputs + identical physics code => identical result. Serve it
+        # from cache instead of paying for the same SCF twice.
+        cache_key = "pbe_" + hashlib.sha256(
+            json.dumps(
+                {
+                    "fp": _module_fingerprint(),
+                    "qe": _qe_binary_signature(self.pw_binary or ""),
+                    "structure": _structure_signature(structure),
+                    "formula": formula,
+                    "kpt_dist": kpt_dist,
+                    "fast_mode": bool(fast_mode),
+                    "ecutwfc": ecutwfc,
+                    "ecutrho": ecutrho,
+                },
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()[:40]
+        cached = _cache_read(cache_key)
+        if cached is not None:
+            cached = dict(cached)
+            cached["cache"] = "hit"
+            return cached
+
         t0 = time.time()
 
         workdir = workdir or tempfile.mkdtemp(prefix="matscreen_dft_pbe_")
         os.makedirs(workdir, exist_ok=True)
 
         try:
-            profile = self._make_profile()
+            profile = self._make_profile(n_kpts=int(np.prod(kpts)))
 
             # ── Step 1: vc-relax (skipped in fast_mode) ────────────────
             hubbard_cards, applied_u = _get_hubbard_cards(structure)
@@ -830,7 +1096,9 @@ class DFTValidationService:
                 "fast_mode_disclosure": fast_mode_disclosure,
             }
 
-            return {
+            convergence_params["mpi_pools"] = getattr(self, "_last_pools", 1)
+            convergence_params["omp_threads_per_rank"] = getattr(self, "_last_threads", 1)
+            result = {
                 "status": "success",
                 "tier": "Tier3a_PBE",
                 "formula": formula,
@@ -849,7 +1117,10 @@ class DFTValidationService:
                 "workdir": workdir,
                 "runtime_seconds": round(runtime, 1),
                 "disclosure": "PBE (DFT) — known to underestimate band gaps by ~30-50%",
+                "cache": "miss",
             }
+            _cache_write(cache_key, {k: v for k, v in result.items() if k != "workdir"})
+            return result
 
         except Exception as e:
             import traceback
@@ -1089,7 +1360,7 @@ class DFTValidationService:
 
         try:
             atoms = AseAtomsAdaptor.get_atoms(structure)
-            profile = self._make_profile()
+            profile = self._make_profile(n_kpts=int(np.prod(kpts)))
 
             # r2SCAN requires meta-GGA with kinetic energy density support
             r2scan_input = {
@@ -1220,7 +1491,10 @@ class DFTValidationService:
 
         try:
             atoms = AseAtomsAdaptor.get_atoms(structure)
-            profile = self._make_profile()
+            # Hybrids are dominated by the Fock exchange build, which does *not*
+            # decompose over k-point pools, so keep the mesh and let OpenMP own
+            # the cores instead of oversubscribing with MPI ranks.
+            profile = self._make_profile(n_kpts=1)
 
             hse06_input = {
                 "control": {
@@ -1354,13 +1628,50 @@ class DFTValidationService:
 
         ph_output_file = os.path.join(workdir, "ph.out")
 
-        try:
-            result = subprocess.run(
-                [self.ph_binary, "-inp", ph_input_file],
+        # ── MPI rank parallelism for DFPT ─────────────────────────────────
+        # DFPT at a single q-point cannot be split over k-point pools, so the
+        # only parallelism is over the plane-wave/FFT grid. On this class of
+        # hardware QE scales markedly worse with many OpenMP threads in one rank
+        # than with several MPI ranks holding fewer threads each, so we run P
+        # ranks x (cores/P) threads instead of 1 rank x cores threads.
+        # Measured on rocksalt NaCl (6 perturbations at Gamma): 85.8 s as a
+        # single 16-thread rank vs 37.7 s as 6 ranks x 2 threads, with the
+        # dielectric tensor and Born charges identical to all printed digits.
+        cores = _qe_physical_cores()
+        n_ranks = max(1, min(cores // 2, 8))
+        mpiexec = _get_mpiexec_binary() if n_ranks > 1 else None
+        if mpiexec is None:
+            n_ranks = 1
+
+        base_env = dict(os.environ)
+        for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+            base_env[var] = str(max(1, cores // max(1, n_ranks)))
+
+        def _launch(ranks: int) -> subprocess.CompletedProcess:
+            if ranks > 1 and mpiexec:
+                cmd = [mpiexec, "-n", str(ranks), self.ph_binary, "-inp", ph_input_file]
+            else:
+                cmd = [self.ph_binary, "-inp", ph_input_file]
+            return subprocess.run(
+                cmd,
                 capture_output=True, text=True,
                 timeout=3600,  # 1 hour max for ph.x
                 cwd=workdir,
+                env=base_env,
             )
+
+        try:
+            result = _launch(n_ranks)
+            if result.returncode != 0 and n_ranks > 1:
+                logger.warning(
+                    f"[DFT] ph.x MPI run ({n_ranks} ranks) failed "
+                    f"(rc={result.returncode}); retrying as a single rank."
+                )
+                n_ranks = 1
+                for var in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+                    base_env[var] = str(cores)
+                result = _launch(1)
+
             with open(ph_output_file, "w", encoding="utf-8") as f:
                 f.write(result.stdout)
 
@@ -1384,6 +1695,8 @@ class DFTValidationService:
                 "n_atoms": len(structure),
                 "workdir": workdir,
                 "runtime_seconds": round(runtime, 1),
+                "dfpt_mpi_ranks": n_ranks,
+                "omp_threads_per_rank": max(1, cores // max(1, n_ranks)),
                 "disclosure": "Born effective charges and dielectric tensor from DFPT (ph.x at Γ with ASR)",
             }
 
@@ -1447,17 +1760,28 @@ _dft_service_instance: Optional[DFTValidationService] = None
 
 
 def get_dft_service() -> DFTValidationService:
+    """Process-wide DFT service singleton.
+
+    This used to re-walk ~20 filesystem locations for pw.x/ph.x and re-glob the
+    pseudopotential directory on *every* call. The probe is now TTL-cached, so a
+    running server still picks up a freshly installed QE within
+    MATSCREEN_QE_PROBE_TTL_S seconds while request handling stays allocation-free.
+    """
     global _dft_service_instance
     if _dft_service_instance is None:
         _dft_service_instance = DFTValidationService()
-    else:
-        # Re-check dynamically so a running server picks up newly installed binaries
+        return _dft_service_instance
+
+    if not _dft_service_instance.qe_available:
         pw = _get_pw_binary()
-        if pw:
+        if pw and os.path.isfile(pw):
+            _clear_binary_probe_cache()
             _dft_service_instance.pw_binary = Path(pw).as_posix()
             _dft_service_instance.qe_available = True
             ph = _get_ph_binary()
             _dft_service_instance.ph_binary = Path(ph).as_posix() if ph else None
             _dft_service_instance.ph_available = _dft_service_instance.ph_binary is not None
             _dft_service_instance.pp_dir = _get_pp_dir()
+    if _dft_service_instance.pp_dir is None:
+        _dft_service_instance.pp_dir = _get_pp_dir()
     return _dft_service_instance

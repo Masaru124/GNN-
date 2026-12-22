@@ -15,6 +15,7 @@ Orchestrates the multi-stage materials discovery & physics validation pipeline:
 import uuid
 import time
 import json
+import threading
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 from concurrent.futures import ThreadPoolExecutor
@@ -41,6 +42,9 @@ from app.services.retrain_buffer_service import get_retrain_buffer
 
 # Thread pool executor for async background discovery tasks
 DISCOVERY_EXECUTOR = ThreadPoolExecutor(max_workers=4)
+# External literature lookups (Crossref + Semantic Scholar) are I/O-bound and take
+# several seconds each, so run all candidates in parallel instead of serially.
+LITERATURE_EXECUTOR = ThreadPoolExecutor(max_workers=8, thread_name_prefix="litcheck")
 
 
 from app.services.multi_fidelity_orchestrator import MultiFidelityOrchestrator
@@ -51,16 +55,42 @@ class DiscoveryJobOrchestrator:
     """Orchestrates multi-stage materials discovery pipelines and Tier 2 validation."""
 
     def __init__(self):
-        self.predictor = GNNPredictorService()
+        # Cheap, side-effect-free services are built eagerly. The two expensive
+        # ones are deferred to first use (see the `predictor` /
+        # `physics_validator` properties): GNNPredictorService loads a torch
+        # checkpoint, and PhysicsValidationLayer loads CHGNet + MACE weights.
+        # The router constructs this orchestrator at import time, so doing that
+        # work here made every cold start pay for models a request may never use
+        # (45 s -> 12 s for `import app.main`).
+        self._predictor = None
+        self._physics_validator = None
+        self._lazy_lock = threading.Lock()
         self.generator = StructureGenerationEngine()
         self.novelty_checker = NoveltyChecker()
-        self.physics_validator = PhysicsValidationLayer()
         self.mf_orchestrator = MultiFidelityOrchestrator()
         self.al_service = ActiveLearningService()
         self.stability_service = StabilityAnalysisService()
         self.literature_checker = get_literature_checker()
         self.synthesis_service = get_synthesis_service()
         self.retrain_buffer = get_retrain_buffer()
+
+    @property
+    def predictor(self) -> GNNPredictorService:
+        """GNN predictor, loaded on first use."""
+        if self._predictor is None:
+            with self._lazy_lock:
+                if self._predictor is None:
+                    self._predictor = GNNPredictorService()
+        return self._predictor
+
+    @property
+    def physics_validator(self) -> PhysicsValidationLayer:
+        """Tier-2 MLIP validator, constructed on first use."""
+        if self._physics_validator is None:
+            with self._lazy_lock:
+                if self._physics_validator is None:
+                    self._physics_validator = PhysicsValidationLayer()
+        return self._physics_validator
 
     def build_candidate_record(
         self,
@@ -234,21 +264,28 @@ class DiscoveryJobOrchestrator:
             # 5.7. Compute S.U.N. Rate for this discovery run
             sun_report = DiscoveryRunReportService.compute_sun_rate(processed_candidates)
 
-            # 5.8. Stage 6.7: Literature Novelty Check (Item 8) — async-safe, cached
+            # 5.8. Stage 6.7: Literature Novelty Check (Item 8) — parallel, async-safe, cached
             print(f"[LiteratureCheck] Checking {len(processed_candidates)} candidates...")
-            for item in processed_candidates:
+
+            def _lookup_literature(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
                 try:
-                    lit_result = self.literature_checker.check_formula(item["formula"])
-                    item["literature_known"] = lit_result.get("known_in_literature")
-                    item["literature_confidence"] = lit_result.get("confidence")
-                    item["literature_refs_json"] = json.dumps(lit_result.get("references", []))
-                    item["literature_n_refs"] = lit_result.get("n_references_found", 0)
+                    return self.literature_checker.check_formula(item["formula"])
                 except Exception as e:
                     print(f"[LiteratureCheck] Error for {item['formula']}: {e}")
+                    return None
+
+            lit_results = list(LITERATURE_EXECUTOR.map(_lookup_literature, processed_candidates))
+            for item, lit_result in zip(processed_candidates, lit_results):
+                if lit_result is None:
                     item["literature_known"] = None
                     item["literature_confidence"] = None
                     item["literature_refs_json"] = "[]"
                     item["literature_n_refs"] = 0
+                else:
+                    item["literature_known"] = lit_result.get("known_in_literature")
+                    item["literature_confidence"] = lit_result.get("confidence")
+                    item["literature_refs_json"] = json.dumps(lit_result.get("references", []))
+                    item["literature_n_refs"] = lit_result.get("n_references_found", 0)
 
             # 5.9. Stage 6.8: Synthesis Route Classification (Item 9)
             print(f"[SynthesisRoute] Classifying synthesis routes...")

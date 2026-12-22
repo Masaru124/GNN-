@@ -1,0 +1,104 @@
+\relax 
+\citation{cgcnn}
+\citation{alignn}
+\citation{gnome}
+\citation{mpnn}
+\citation{der}
+\citation{conformal}
+\citation{chgnet}
+\citation{mace}
+\citation{proofcarrying}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\citation{cgcnn}
+\citation{alignn}
+\citation{comformer}
+\citation{der}
+\citation{matuq}
+\citation{conformal}
+\citation{chgnet}
+\citation{mace}
+\citation{proofcarrying}
+\citation{qe}
+\citation{pbe}
+\citation{hse06}
+\citation{sssp}
+\citation{gnome}
+\citation{alab}
+\citation{alab}
+\citation{mattergen}
+\citation{matbench}
+\citation{der}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Problem Formulation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Multi-Scale Graph Neural Network Architecture}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Evidential Uncertainty Quantification}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Conformal Calibration}{2}{}\protected@file@percent }
+\citation{chgnet}
+\citation{mace}
+\citation{qe}
+\citation{pbe}
+\citation{sssp}
+\citation{hse06}
+\citation{matuq}
+\citation{matuq}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Discovery Pipeline}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Ensemble-MLIP Disagreement Gate}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-G}}Tier-2 Promotion Gate}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-H}}Tier-3: Quantum ESPRESSO Validation}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Setup}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces MatScreen AI. (a) Three NNConv branches at 4/6/8~\r A{} feed a cross-attention fusion whose embedding parameterizes a Normal-Inverse-Gamma posterior; split-conformal scaling (nested LOFO or distance-conditional quantiles) turns the posterior into a calibrated interval. (b) The five-stage screening pipeline; the ensemble-MLIP gate is the last checkpoint before a candidate can be reported or handed to the Tier-3 Quantum ESPRESSO tier.}}{4}{}\protected@file@percent }
+\newlabel{fig:arch}{{1}{4}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Results}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Property Prediction Accuracy}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Ten-fold leave-one-cluster-out accuracy (production scoring arrays).}}{5}{}\protected@file@percent }
+\newlabel{tab:folds}{{I}{5}{}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces MAE per held-out cluster fold. The dashed line and band mark the mean and its 95\% cluster-bootstrap interval; fold 7 is the shifted cluster.}}{5}{}\protected@file@percent }
+\newlabel{fig:mae}{{2}{5}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Calibration Under Distribution Shift}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Ablation family on the SOAP-LOCO split, single seed 42.}}{5}{}\protected@file@percent }
+\newlabel{tab:ablations}{{II}{5}{}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Coverage and interval width by quantile choice.}}{5}{}\protected@file@percent }
+\newlabel{tab:cov}{{III}{5}{}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Predictive Quality and Selective Prediction}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Ensemble-MLIP Validation Campaign}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Empirical coverage (bars, left axis) and median interval half-width (line, right axis) for the shipped, nested, and distance-conditional quantiles.}}{6}{}\protected@file@percent }
+\newlabel{fig:coverage}{{3}{6}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Selective-prediction curve: MAE against the fraction of candidates retained when ranked by ascending sigma. Thin lines are individual folds; the thick line is the pooled pool of 48,998 points.}}{6}{}\protected@file@percent }
+\newlabel{fig:selective}{{4}{6}{}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Retrospective Screening Simulation}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Discriminating-power test on generated candidates (relaxation-drop difference and RMSD).}}{6}{}\protected@file@percent }
+\newlabel{tab:discrim}{{IV}{6}{}{table.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Pooled expensive evaluations to 90\% recall per policy and window (log scale). Point-proximity and the interval gates sit far below random; the sigma-only gate sits far above them.}}{6}{}\protected@file@percent }
+\newlabel{fig:screening}{{5}{6}{}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Quantum ESPRESSO Tier and $\Delta $-ML Corrector}{6}{}\protected@file@percent }
+\citation{matbench}
+\citation{mattergen}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Retrospective simulation, pooled counts to recall (estimate [95\% cluster-bootstrap CI]). Windows: W1 $\lvert E_f\rvert \in [1.2,1.6]$, W2 $\lvert E_f\rvert \in [2.0,2.4]$, W3 $E_f\le -2.0$ eV/atom.}}{7}{}\protected@file@percent }
+\newlabel{tab:screening}{{V}{7}{}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-G}}Case Study: KZrCl$_3$}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion and Limitations}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Conclusion and Future Work}{7}{}\protected@file@percent }
+\bibcite{cgcnn}{1}
+\bibcite{alignn}{2}
+\bibcite{comformer}{3}
+\bibcite{der}{4}
+\bibcite{matuq}{5}
+\bibcite{chgnet}{6}
+\bibcite{mace}{7}
+\bibcite{proofcarrying}{8}
+\bibcite{gnome}{9}
+\bibcite{alab}{10}
+\bibcite{mattergen}{11}
+\bibcite{matbench}{12}
+\bibcite{matbenchdata}{13}
+\bibcite{mpnn}{14}
+\bibcite{ase}{15}
+\bibcite{conformal}{16}
+\bibcite{nsgaii}{17}
+\bibcite{qe}{18}
+\bibcite{pbe}{19}
+\bibcite{hse06}{20}
+\bibcite{sssp}{21}
+\@writefile{toc}{\contentsline {section}{References}{8}{}\protected@file@percent }
+\gdef \@abspage@last{8}

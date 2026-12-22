@@ -1,0 +1,77 @@
+{
+  "material_info": {
+    "formula": "LiAlO2",
+    "formula_pretty": "Li1 Al1 O2",
+    "density_g_cm3": 1.1393,
+    "volume_A3": 96.077
+  },
+  "simulation_result": {
+    "test_name": "Tier 3: Quantum ESPRESSO DFT & \u0394-ML HSE06",
+    "tier": "Tier C / Tier 3 (DFT Electronic Structure)",
+    "fast_mode": true,
+    "pbe_gap_eV": null,
+    "gap_type": "metallic",
+    "vbm_eV": null,
+    "cbm_eV": null,
+    "scf_total_energy_eV": -1144.334508,
+    "spacegroup_symbol": "P6/mmm",
+    "spacegroup_number": 191,
+    "delta_ml_gap_eV": null,
+    "delta_ml_interval_lower": null,
+    "delta_ml_interval_upper": null,
+    "delta_ml_interval_pooled": null,
+    "delta_ml_interval_chemistry_specific": null,
+    "delta_ml_chemistry_class": "general_insulator",
+    "delta_ml_chemistry_mae_eV": 0.12886375000444875,
+    "delta_ml_disclosure": null,
+    "delta_ml_q_hat": null,
+    "delta_ml_coverage_level": null,
+    "delta_ml_label": "PBE-metallic / narrow gap (< 0.10 eV), reference gap undetermined (out of Delta-ML domain)",
+    "delta_ml_status": "pbe_metallic_hse_undetermined",
+    "calibration_dataset": "MatScreen-HalideOxide-Calibration-v1",
+    "hubbard_u": {},
+    "fast_mode_disclosure": {
+      "geometry_source": "MLIP (CHGNet) pre-relaxed geometry; DFT vc-relax was bypassed",
+      "kpoints_sampling": "SCF mesh points only (0.35 A^-1 grid); gap is an upper bound on true PBE band gap",
+      "speedup_provenance": "Speedup (~35x) is achieved by eliminating the multi-step DFT vc-relax and evaluating eigenvalues directly on the SCF k-mesh",
+      "accuracy_note": "For definitive electronic structure, full DFT vc-relax with high-density NSCF mesh can be toggled via fast_mode=False"
+    },
+    "runtime_seconds": 19.8,
+    "convergence_params": {
+      "ecutwfc_Ry": 50.0,
+      "ecutrho_Ry": 400.0,
+      "nbnd": 17,
+      "hubbard_u": {},
+      "kpt_distance_inv_A": 0.35,
+      "kpts_scf": [
+        8,
+        8,
+        2
+      ],
+      "kpts_nscf": [
+        8,
+        8,
+        2
+      ],
+      "pseudopotential_set": "SSSP_efficiency_v1.3_PBE",
+      "smearing": "Marzari-Vanderbilt",
+      "degauss_Ry": 0.01,
+      "spacegroup_number": 191,
+      "spacegroup_symbol": "P6/mmm",
+      "fast_mode": true,
+      "fast_mode_disclosure": {
+        "geometry_source": "MLIP (CHGNet) pre-relaxed geometry; DFT vc-relax was bypassed",
+        "kpoints_sampling": "SCF mesh points only (0.35 A^-1 grid); gap is an upper bound on true PBE band gap",
+        "speedup_provenance": "Speedup (~35x) is achieved by eliminating the multi-step DFT vc-relax and evaluating eigenvalues directly on the SCF k-mesh",
+        "accuracy_note": "For definitive electronic structure, full DFT vc-relax with high-density NSCF mesh can be toggled via fast_mode=False"
+      },
+      "mpi_pools": 8,
+      "omp_threads_per_rank": 2
+    },
+    "trajectory_frames": [
+      "# generated using pymatgen\ndata_LiAlO2\n_symmetry_space_group_name_H-M   'P 1'\n_cell_length_a   2.81000000\n_cell_length_b   2.81000000\n_cell_length_c   14.05000000\n_cell_angle_alpha   90.00000000\n_cell_angle_beta   90.00000000\n_cell_angle_gamma   120.00000000\n_symmetry_Int_Tables_number   1\n_chemical_formula_structural   LiAlO2\n_chemical_formula_sum   'Li1 Al1 O2'\n_cell_volume   96.07703583\n_cell_formula_units_Z   1\nloop_\n _symmetry_equiv_pos_site_id\n _symmetry_equiv_pos_as_xyz\n  1  'x, y, z'\nloop_\n _atom_site_type_symbol\n _atom_site_label\n _atom_site_symmetry_multiplicity\n _atom_site_fract_x\n _atom_site_fract_y\n _atom_site_fract_z\n _atom_site_occupancy\n  Li  Li0  1  0.00000000  0.00000000  0.00000000  1.0\n  Al  Al1  1  0.00000000  0.00000000  0.50000000  1.0\n  O  O2  1  0.00000000  0.00000000  0.23000000  1.0\n  O  O3  1  0.00000000  0.00000000  0.77000000  1.0\n"
+    ],
+    "is_metallic": true,
+    "disclosure": "PBE (DFT) \u2014 known to underestimate band gaps by ~30-50%"
+  }
+}

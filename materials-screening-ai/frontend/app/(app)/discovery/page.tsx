@@ -21,7 +21,8 @@ import {
 import { CandidateTable } from "@/components/discovery/CandidateTable";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
-const API_BASE_URL = "http://127.0.0.1:8000";
+// Same-origin Next.js proxy (/api/* -> backend) so the app works from any host.
+const API_BASE_URL = "";
 
 export default function DiscoveryPage() {
   const [jobId, setJobId] = useState<string | null>(null);

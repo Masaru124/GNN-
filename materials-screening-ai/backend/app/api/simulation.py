@@ -72,7 +72,7 @@ class NVTMdRequest(BaseModel):
 
 class PhononCheckRequest(BaseModel):
     cif_text: Optional[str] = Field(None, description="CIF text")
-    apply_nac: bool = Field(True, description="Apply Non-Analytical Correction (NAC) via ph.x Born charges")
+    apply_nac: bool = Field(False, description="Apply Non-Analytical Correction (NAC) via ph.x Born charges (slow DFPT; opt-in)")
     candidate_id: Optional[int] = Field(None, description="Optional Discovery candidate ID for DB write-back")
 
 
